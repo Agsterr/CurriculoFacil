@@ -4,8 +4,6 @@ import 'dart:ui' as ui;
 import 'package:curriculofacil/core/theme/app_theme.dart';
 import 'package:curriculofacil/features/resume/presentation/pages/guided_flow_page.dart';
 import 'package:curriculofacil/features/resume/presentation/pages/home_page.dart';
-import 'package:curriculofacil/features/resume/presentation/widgets/ats_widgets.dart';
-import 'package:curriculofacil/features/resume/domain/services/ats_analyzer.dart';
 import 'package:curriculofacil/services/curriculo_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

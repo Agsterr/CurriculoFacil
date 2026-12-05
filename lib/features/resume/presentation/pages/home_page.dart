@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../shared/widgets/app_ui.dart';
+import '../../domain/services/ats_analyzer.dart';
+import '../widgets/ats_widgets.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -57,7 +59,12 @@ class HomePage extends ConsumerWidget {
                 total: sections.length,
                 nextStep: nextSection?.title,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              AtsScoreCard(
+                report: AtsAnalyzer.analyze(resume),
+                onTap: () => AtsSheet.show(context, AtsAnalyzer.analyze(resume)),
+              ),
+              const SizedBox(height: 12),
               _ImportBanner(onTap: () => context.push('/import')),
               const SectionTitle(
                 'Seções do currículo',
@@ -78,7 +85,7 @@ class HomePage extends ConsumerWidget {
         child: FilledButton.icon(
           onPressed: () => context.push('/preview'),
           icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: const Text('Visualizar e Exportar PDF'),
+          label: const Text('Escolher estilo e baixar PDF'),
         ),
       ),
     );
@@ -98,8 +105,7 @@ class HomePage extends ConsumerWidget {
     return [
       _Section(
         title: 'Dados Pessoais',
-        subtitle:
-            personalDone ? data.fullName : 'Nome, contato, endereço e objetivo',
+        subtitle: personalDone ? data.fullName : 'Nome, contato, endereço e objetivo',
         icon: Icons.person_outline,
         color: const Color(0xFF1E5EFF),
         route: '/personal-data',
@@ -107,8 +113,8 @@ class HomePage extends ConsumerWidget {
       ),
       _Section(
         title: 'Experiência',
-        subtitle: countLabel(resume.experiences.length, 'experiência',
-            'experiências', 'Empregos, estágios e trabalhos'),
+        subtitle: countLabel(resume.experiences.length, 'experiência', 'experiências',
+            'Empregos, estágios e trabalhos'),
         icon: Icons.work_outline,
         color: const Color(0xFFF57C00),
         route: '/experience',
@@ -116,8 +122,8 @@ class HomePage extends ConsumerWidget {
       ),
       _Section(
         title: 'Formação',
-        subtitle: countLabel(resume.education.length, 'formação', 'formações',
-            'Cursos, graduação e certificados'),
+        subtitle: countLabel(
+            resume.education.length, 'formação', 'formações', 'Cursos, graduação e certificados'),
         icon: Icons.school_outlined,
         color: const Color(0xFF2E7D32),
         route: '/education',
@@ -125,8 +131,8 @@ class HomePage extends ConsumerWidget {
       ),
       _Section(
         title: 'Habilidades',
-        subtitle: countLabel(resume.skills.length, 'habilidade', 'habilidades',
-            'Competências técnicas e pessoais'),
+        subtitle: countLabel(
+            resume.skills.length, 'habilidade', 'habilidades', 'Competências técnicas e pessoais'),
         icon: Icons.auto_awesome_outlined,
         color: const Color(0xFF7B1FA2),
         route: '/skills',
@@ -134,8 +140,8 @@ class HomePage extends ConsumerWidget {
       ),
       _Section(
         title: 'Idiomas',
-        subtitle: countLabel(resume.languages.length, 'idioma', 'idiomas',
-            'Línguas e nível de proficiência'),
+        subtitle: countLabel(
+            resume.languages.length, 'idioma', 'idiomas', 'Línguas e nível de proficiência'),
         icon: Icons.translate,
         color: const Color(0xFF00838F),
         route: '/languages',
@@ -144,8 +150,7 @@ class HomePage extends ConsumerWidget {
     ];
   }
 
-  Future<void> _editTitle(
-      BuildContext context, WidgetRef ref, String? currentTitle) async {
+  Future<void> _editTitle(BuildContext context, WidgetRef ref, String? currentTitle) async {
     final controller = TextEditingController(text: currentTitle);
     final newTitle = await showDialog<String>(
       context: context,
@@ -182,9 +187,7 @@ class HomePage extends ConsumerWidget {
       final currentResume = ref.read(currentCurriculoServiceProvider);
       if (currentResume != null) {
         final updatedResume = currentResume.copyWith(title: newTitle);
-        ref
-            .read(currentCurriculoServiceProvider.notifier)
-            .updateResume(updatedResume);
+        ref.read(currentCurriculoServiceProvider.notifier).updateResume(updatedResume);
       }
     }
   }
@@ -247,9 +250,7 @@ class _ProgressHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            firstName.isNotEmpty
-                ? 'Olá, $firstName!'
-                : 'Vamos montar seu currículo',
+            firstName.isNotEmpty ? 'Olá, $firstName!' : 'Vamos montar seu currículo',
             style: theme.textTheme.titleLarge?.copyWith(color: onColor),
           ),
           const SizedBox(height: 4),
@@ -314,16 +315,13 @@ class _ImportBanner extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              IconBadge(
-                  icon: Icons.document_scanner_outlined,
-                  color: scheme.secondary),
+              IconBadge(icon: Icons.document_scanner_outlined, color: scheme.secondary),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Já tem um currículo?',
-                        style: theme.textTheme.titleSmall),
+                    Text('Já tem um currículo?', style: theme.textTheme.titleSmall),
                     const SizedBox(height: 2),
                     Text(
                       'Importe uma foto ou PDF e preencha automaticamente.',

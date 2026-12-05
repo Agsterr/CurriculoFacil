@@ -1,26 +1,67 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
+import '../../../../core/services/ads/ad_service.dart';
+import '../../../../core/services/ads/export_gate.dart';
 import '../../../../core/services/pdf/pdf_generator_service.dart';
+import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../shared/widgets/app_ui.dart';
+import '../../domain/services/ats_analyzer.dart';
+import '../widgets/ats_widgets.dart';
 import '../widgets/resume_customization_sheet.dart';
+import '../widgets/template_thumbnail.dart';
 
 final draftModeProvider = StateProvider<bool>((ref) => false);
 
-class ResumePreviewPage extends ConsumerWidget {
-  const ResumePreviewPage({super.key});
+class ResumePreviewPage extends ConsumerStatefulWidget {
+  /// Só para testes: no lugar do PdfPreview (que precisa do plugin nativo).
+  @visibleForTesting
+  final Widget? previewOverride;
+
+  const ResumePreviewPage({super.key, this.previewOverride});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ResumePreviewPage> createState() => _ResumePreviewPageState();
+}
+
+class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
+  final _pdf = PdfGeneratorService();
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Deixa o anúncio carregado antes de a pessoa tocar em "Baixar".
+    ref.read(adServiceProvider).preload();
+  }
+
+  Future<void> _export(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await runWithAd(ref.read(adServiceProvider), action);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível gerar o PDF. Tente de novo.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final resume = ref.watch(currentCurriculoServiceProvider);
-    final pdfService = PdfGeneratorService();
+    final draft = ref.watch(draftModeProvider);
+    final theme = Theme.of(context);
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Pré-visualização'),
-        ),
+        appBar: AppBar(title: const Text('Pré-visualização')),
         body: const EmptyState(
           icon: Icons.visibility_off_outlined,
           title: 'Nada para visualizar',
@@ -29,32 +70,113 @@ class ResumePreviewPage extends ConsumerWidget {
       );
     }
 
+    final report = AtsAnalyzer.analyze(resume);
+    final notifier = ref.read(currentCurriculoServiceProvider.notifier);
+    final fileName =
+        'curriculo-${resume.personalData.fullName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.pdf';
+
+    Future<List<int>> bytes() => _pdf.generate(resume, showDraftIndications: draft);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pré-visualização'),
+        title: const Text('Seu currículo'),
         actions: [
           IconButton(
             tooltip: 'Personalizar',
             icon: const Icon(Icons.tune),
-            onPressed: () {
-              _showCustomizationSheet(context);
-            },
+            onPressed: () => _showCustomizationSheet(context),
           ),
         ],
       ),
-      body: PdfPreview(
-        build: (format) => pdfService.generate(resume, format: format),
-        canChangeOrientation: false,
-        canChangePageFormat: false, // Keep it standard for now
-        allowPrinting: true,
-        allowSharing: true,
-        loadingWidget: const Center(child: CircularProgressIndicator()),
-        pdfFileName: 'curriculo.pdf',
+      body: Column(
+        children: [
+          TemplatePicker(
+            selectedId: resume.style.templateId,
+            color: Color(resume.style.primaryColor),
+            thumbWidth: 50,
+            onSelected: (t) => notifier.updateStyle(resume.style.copyWith(
+              templateId: t.id,
+              // Estilo novo sugere a própria cor se ainda estava na do anterior.
+              primaryColor: resume.style.primaryColor ==
+                      TemplateCatalog.byId(resume.style.templateId).suggestedColor
+                  ? t.suggestedColor
+                  : resume.style.primaryColor,
+            )),
+          ),
+          Expanded(
+            child: widget.previewOverride ??
+                PdfPreview(
+                  build: (format) =>
+                      _pdf.generate(resume, format: format, showDraftIndications: draft),
+                  useActions: false,
+                  canChangeOrientation: false,
+                  canChangePageFormat: false,
+                  canDebug: false,
+                  scrollViewDecoration:
+                      BoxDecoration(color: theme.colorScheme.surfaceContainerHigh),
+                  loadingWidget: const Center(child: CircularProgressIndicator()),
+                  pdfFileName: fileName,
+                ),
+          ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCustomizationSheet(context),
-        icon: const Icon(Icons.palette_outlined),
-        label: const Text('Personalizar'),
+      bottomNavigationBar: BottomActionBar(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                _AtsChip(
+                  report: report,
+                  onTap: () => AtsSheet.show(context, report),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => _export(() async {
+                              await Printing.sharePdf(
+                                bytes: Uint8List.fromList(await bytes()),
+                                filename: fileName,
+                              );
+                            }),
+                    icon: _busy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          )
+                        : const Icon(Icons.download_rounded),
+                    label: Text(_busy ? 'Preparando...' : 'Baixar PDF'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                IconButton.filledTonal(
+                  tooltip: 'Imprimir',
+                  onPressed: _busy
+                      ? null
+                      : () => _export(() async {
+                            await Printing.layoutPdf(
+                              name: fileName,
+                              onLayout: (format) => _pdf.generate(resume,
+                                  format: format, showDraftIndications: draft),
+                            );
+                          }),
+                  icon: const Icon(Icons.print_outlined),
+                  style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Um anúncio rápido abre antes do download. É ele que mantém o app grátis.',
+              textAlign: TextAlign.center,
+              style:
+                  theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -64,6 +186,42 @@ class ResumePreviewPage extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       builder: (context) => const ResumeCustomizationSheet(),
+    );
+  }
+}
+
+class _AtsChip extends StatelessWidget {
+  final AtsReport report;
+  final VoidCallback onTap;
+  const _AtsChip({required this.report, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = atsColor(report.score);
+    return Semantics(
+      button: true,
+      label: 'Nota ATS ${report.score}. Ver dicas',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScoreRing(score: report.score, size: 34),
+              const SizedBox(width: 6),
+              Text('ATS',
+                  style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

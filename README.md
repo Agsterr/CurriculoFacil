@@ -7,6 +7,8 @@ Aplicativo mobile profissional para **criar, editar e exportar currículos** dir
 ## O que faz
 
 - Criação guiada de currículo (dados pessoais, experiência, formação, idiomas, habilidades)
+- **6 estilos de currículo** (ATS, Moderno, Executivo, Criativo, Clássico, Minimalista) com miniaturas, cor e tamanho de texto ajustáveis
+- **Análise ATS**: nota de 0 a 100 e dicas para o currículo passar por robôs/IA de seleção
 - Pré-visualização em tempo real com personalização de estilo
 - Exportação em **PDF** para compartilhar ou imprimir
 - **OCR** — importar dados de um currículo existente via foto
@@ -14,6 +16,18 @@ Aplicativo mobile profissional para **criar, editar e exportar currículos** dir
 - Foto de perfil com recorte
 - Múltiplos currículos salvos localmente
 - Funciona **offline** (SQLite)
+
+---
+
+## Anúncios (monetização)
+
+O app é grátis e **criar o currículo não exige anúncio**. Ao tocar em *Baixar PDF* ou *Imprimir*, um
+anúncio **intersticial** (tela cheia, o que mais paga) abre na hora, sem pergunta, e o PDF sai ao fechá-lo.
+Se não houver anúncio disponível, o PDF é entregue mesmo assim.
+
+- Código: `lib/core/services/ads/` (`AdService`, `runWithAd`).
+- Configure `ADMOB_INTERSTITIAL_ID` no `.env` e o ID do app em `android/app/src/main/AndroidManifest.xml`
+  (hoje são os **IDs de teste** do Google: não rendem dinheiro). Em debug sempre usa teste.
 
 ---
 
@@ -68,7 +82,9 @@ flutter build appbundle --release
 
 ```text
 lib/
-├── features/resume/     # Telas e lógica do currículo
+├── core/services/pdf/   # Motor de PDF: kit comum + um arquivo por estilo (templates/)
+├── core/services/ads/   # Anúncio antes do download
+├── features/resume/     # Telas e lógica do currículo (inclui ATS em domain/services)
 ├── models/              # Modelos de dados
 ├── services/            # Serviços de persistência
 ├── repositories/        # Repositórios
@@ -80,3 +96,11 @@ lib/
 ## Autor
 
 **Agster Junior da Costa Santos** — [GitHub](https://github.com/Agsterr)
+
+---
+
+## Conferir as telas
+
+```bash
+SHOTS_DIR=/tmp/shots flutter test test/shots   # telas e PDFs de exemplo em PNG/PDF
+```

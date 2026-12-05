@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../models/curriculo_model.dart';
 
 class AppDatabase {
   static final AppDatabase instance = AppDatabase._init();

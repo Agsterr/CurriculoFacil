@@ -1,390 +1,197 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import '../../../../../models/curriculo_model.dart';
+import '../../../../models/curriculo_model.dart';
+import '../resume_pdf_kit.dart';
+import '../template_catalog.dart';
 import 'resume_template.dart';
 
+/// Barra lateral colorida (em todas as páginas) com foto, contato, habilidades
+/// e idiomas; experiência e formação correm na coluna principal.
 class ModernTemplate implements ResumeTemplate {
   @override
-  String get id => 'modern';
+  TemplateInfo get info => TemplateCatalog.modern;
+  @override
+  String get id => info.id;
+  @override
+  String get name => info.name;
 
   @override
-  String get name => 'Moderno';
+  Future<Uint8List> generate(Resume resume, PdfPageFormat format,
+      {bool showDraftIndications = false}) async {
+    final fonts = await PdfFonts.sans();
+    final k = await PdfCtx.create(resume, format, showDraft: showDraftIndications, fonts: fonts);
+    final c = k.c;
+    final bg = k.primary;
+    final fg = onColor(bg);
+    final soft = fg == PdfColors.white ? tint(bg, 0.78) : shade(bg, 0.35);
+    final sw = format.width * 0.34;
+    const pad = 22.0;
 
-  @override
-  Future<Uint8List> generate(Resume resume, PdfPageFormat format, {bool showDraftIndications = false}) async {
-    final pdf = pw.Document();
-    
-    // Helper to highlight unconfirmed fields
-    pw.Widget wrapIfDraft(pw.Widget child, bool isConfirmed) {
-      if (showDraftIndications && !isConfirmed) {
-        return pw.Container(
-          decoration: pw.BoxDecoration(
-            color: PdfColors.yellow100,
-            border: pw.Border.all(color: PdfColors.orange, width: 1),
-            borderRadius: pw.BorderRadius.circular(4),
-          ),
-          padding: const pw.EdgeInsets.all(4),
-          margin: const pw.EdgeInsets.only(bottom: 4),
-          child: pw.Stack(
-            children: [
-              child,
-              pw.Positioned(
-                right: 0,
-                top: 0,
-                child: pw.Container(
-                  padding: const pw.EdgeInsets.all(2),
-                  decoration: const pw.BoxDecoration(color: PdfColors.orange, shape: pw.BoxShape.circle),
-                  child: pw.Text('?', style: const pw.TextStyle(fontSize: 6, color: PdfColors.white)),
-                ),
-              ),
-            ],
-          ),
+    pw.Widget sideTitle(String t) => pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 18, bottom: 7),
+          child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            k.text(t, size: 10.5, bold: true, color: fg, letterSpacing: 1.4),
+            pw.SizedBox(height: 4),
+            pw.Container(width: 26, height: 2, color: soft),
+          ]),
         );
-      }
-      return child;
-    }
-    
-    // Define theme
-    final theme = pw.ThemeData.withFont(
-      base: pw.Font.helvetica(),
-      bold: pw.Font.helveticaBold(),
-    );
 
-    // Load photo
-    pw.MemoryImage? profileImage;
-    if (resume.style.showPhoto && resume.personalData.photoPath != null) {
-      final file = File(resume.personalData.photoPath!);
-      if (await file.exists()) {
-        try {
-          profileImage = pw.MemoryImage(await file.readAsBytes());
-        } catch (e) {
-          // Ignore error loading image
-        }
-      }
-    }
-
-    final primaryColor = PdfColor.fromInt(resume.style.primaryColor);
-    final sidebarColor = primaryColor;
-    final onSidebarColor = PdfColors.white;
-
-    pdf.addPage(
-      pw.MultiPage(
-        pageTheme: pw.PageTheme(
-          theme: theme,
-          pageFormat: format,
-          margin: pw.EdgeInsets.zero, // Full page for sidebar
-        ),
-        build: (context) {
-          return [
-            pw.Row(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                // Sidebar
-                pw.Container(
-                  width: format.availableWidth * 0.35,
-                  constraints: pw.BoxConstraints(minHeight: format.availableHeight),
-                  color: sidebarColor,
-                  padding: const pw.EdgeInsets.all(20),
+    pw.Widget sidebar() => pw.Container(
+          width: sw,
+          padding: const pw.EdgeInsets.fromLTRB(pad, 34, pad, 24),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Center(
+                child: k.avatar(sw * 0.56, ring: fg, initials: true, initialsBg: shade(bg, 0.22)),
+              ),
+              sideTitle('CONTATO'),
+              for (final item in k.contacts())
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 7),
                   child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.center,
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      if (profileImage != null)
-                        pw.Container(
-                          width: 100,
-                          height: 100,
-                          margin: const pw.EdgeInsets.only(bottom: 20),
-                          decoration: pw.BoxDecoration(
-                            shape: pw.BoxShape.circle,
-                            image: pw.DecorationImage(
-                              image: profileImage,
-                              fit: pw.BoxFit.cover,
-                            ),
-                            border: pw.Border.all(color: onSidebarColor, width: 2),
-                          ),
-                        ),
-                      
-                      pw.Text(
-                        resume.personalData.fullName,
-                        style: pw.TextStyle(
-                          color: onSidebarColor,
-                          fontSize: 22,
-                          fontWeight: pw.FontWeight.bold,
-                        ),
-                        textAlign: pw.TextAlign.center,
-                      ),
-                      
-                      pw.Divider(color: onSidebarColor, thickness: 1, height: 40),
-                      
-                      // Contact
-                      pw.Align(
-                        alignment: pw.Alignment.centerLeft,
-                        child: pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
-                          children: [
-                            _buildContactItem(resume.personalData.email, onSidebarColor, label: 'E-mail:'),
-                            _buildContactItem(resume.personalData.phone, onSidebarColor, label: 'Telefone:'),
-                            if (_formatAddress(resume.personalData).isNotEmpty)
-                              _buildContactItem(_formatAddress(resume.personalData), onSidebarColor, label: 'Endereço:'),
-                            if (resume.personalData.linkedinUrl != null)
-                              _buildContactItem(resume.personalData.linkedinUrl!, onSidebarColor, label: 'LinkedIn:'),
-                          ],
-                        ),
-                      ),
-                      
-                      pw.SizedBox(height: 30),
-                      
-                      // Skills
-                      if (resume.skills.isNotEmpty) ...[
-                        pw.Text(
-                          'HABILIDADES',
-                          style: pw.TextStyle(
-                            color: onSidebarColor,
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        pw.SizedBox(height: 10),
-                        pw.Wrap(
-                          spacing: 5,
-                          runSpacing: 5,
-                          children: resume.skills.map((skill) => 
-                            wrapIfDraft(
-                            pw.Container(
-                              padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: pw.BoxDecoration(
-                                color: PdfColors.white,
-                                borderRadius: pw.BorderRadius.circular(4),
-                              ),
-                              child: pw.Text(
-                                skill.name,
-                                style: pw.TextStyle(
-                                  color: sidebarColor, 
-                                  fontSize: 10, 
-                                  fontWeight: pw.FontWeight.bold
-                                ),
-                              ),
-                            ), skill.isConfirmed)
-                          ).toList(),
-                        ),
-                      ],
-                      
-                      pw.SizedBox(height: 30),
-                      
-                      // Languages
-                      if (resume.languages.isNotEmpty) ...[
-                        pw.Text(
-                          'IDIOMAS',
-                          style: pw.TextStyle(
-                            color: onSidebarColor,
-                            fontWeight: pw.FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        pw.SizedBox(height: 10),
-                         pw.Column(
-                          crossAxisAlignment: pw.CrossAxisAlignment.start,
-                          children: resume.languages.map((lang) => 
-                            pw.Padding(
-                              padding: const pw.EdgeInsets.only(bottom: 4),
-                              child: pw.Text(
-                                '${lang.name} - ${lang.proficiency.name}',
-                                style: pw.TextStyle(color: onSidebarColor, fontSize: 10),
-                              ),
-                            )
-                          ).toList(),
-                        ),
-                      ],
+                      k.text(item.label.toUpperCase(),
+                          size: 7.5, bold: true, color: soft, letterSpacing: 0.8),
+                      item.isLink
+                          ? k.link(item.value, size: 9 * k.scale, color: fg)
+                          : k.text(item.value, size: 9, color: fg),
                     ],
                   ),
                 ),
-                
-                // Main Content
-                pw.Expanded(
-                  child: pw.Padding(
-                    padding: const pw.EdgeInsets.all(30),
+              if (c.skills.isNotEmpty) ...[
+                sideTitle('HABILIDADES'),
+                pw.Wrap(spacing: 4, runSpacing: 4, children: [
+                  for (final s in c.skills)
+                    k.draft(
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: pw.BoxDecoration(
+                          color: fg,
+                          borderRadius: pw.BorderRadius.circular(10),
+                        ),
+                        child: k.text(s.name.trim(), size: 8.5, bold: true, color: bg),
+                      ),
+                      s.isConfirmed,
+                    ),
+                ]),
+              ],
+              if (c.languages.isNotEmpty) ...[
+                sideTitle('IDIOMAS'),
+                for (final l in c.languages)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.only(bottom: 6),
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        if (resume.professionalObjective.isNotEmpty) ...[
-                          _buildSectionTitle('OBJETIVO', primaryColor),
-                          pw.Text(
-                            resume.professionalObjective,
-                            style: const pw.TextStyle(fontSize: 12, lineSpacing: 1.5),
-                            textAlign: pw.TextAlign.justify,
-                          ),
-                          pw.SizedBox(height: 20),
-                        ],
-                        
-                        if (resume.experiences.isNotEmpty) ...[
-                          _buildSectionTitle('EXPERIÊNCIA PROFISSIONAL', primaryColor),
-                          ...resume.experiences.map((e) => wrapIfDraft(_buildExperience(e), e.isConfirmed)),
-                          pw.SizedBox(height: 10),
-                        ],
-                        
-                        if (resume.education.isNotEmpty) ...[
-                          _buildSectionTitle('FORMAÇÃO ACADÊMICA', primaryColor),
-                          ...resume.education.map((e) => wrapIfDraft(_buildEducation(e), e.isConfirmed)),
-                        ],
+                        k.text(l.name.trim(), size: 9.5, bold: true, color: fg),
+                        pw.SizedBox(height: 2),
+                        pw.Row(children: [
+                          for (var i = 1; i <= 5; i++)
+                            pw.Container(
+                              width: 9,
+                              height: 4,
+                              margin: const pw.EdgeInsets.only(right: 2),
+                              decoration: pw.BoxDecoration(
+                                color: i <= ResumeContent.levelDots(l.proficiency)
+                                    ? fg
+                                    : shade(bg, 0.2),
+                                borderRadius: pw.BorderRadius.circular(2),
+                              ),
+                            ),
+                          pw.SizedBox(width: 5),
+                          k.text(ResumeContent.levelLabel(l.proficiency), size: 8, color: soft),
+                        ]),
                       ],
                     ),
                   ),
-                ),
               ],
-            ),
-          ];
-        },
-      ),
-    );
-
-    return pdf.save();
-  }
-
-  pw.Widget _buildContactItem(String text, PdfColor color, {String? label}) {
-    return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 8),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          if (label != null)
-            pw.Text(
-              label,
-              style: pw.TextStyle(color: color, fontSize: 8, fontWeight: pw.FontWeight.bold),
-            ),
-          pw.Text(
-            text,
-            style: pw.TextStyle(color: color, fontSize: 10),
+            ],
           ),
-        ],
-      ),
-    );
-  }
+        );
 
-  pw.Widget _buildSectionTitle(String title, PdfColor color) {
-    return pw.Container(
-      margin: const pw.EdgeInsets.only(bottom: 15),
-      padding: const pw.EdgeInsets.only(bottom: 5),
-      decoration: pw.BoxDecoration(
-        border: pw.Border(bottom: pw.BorderSide(color: color, width: 2)),
-      ),
-      child: pw.Text(
-        title,
-        style: pw.TextStyle(
-          color: color,
-          fontSize: 14,
-          fontWeight: pw.FontWeight.bold,
-          letterSpacing: 1.2,
+    pw.Widget title(String t) => pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 16, bottom: 8),
+          child: pw.Row(children: [
+            pw.Container(width: 4, height: 15 * k.scale, color: bg),
+            pw.SizedBox(width: 7),
+            k.text(t, size: 12.5, bold: true, color: bg, letterSpacing: 1.2),
+          ]),
+        );
+
+    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    doc.addPage(
+      pw.MultiPage(
+        pageTheme: pw.PageTheme(
+          theme: fonts.theme,
+          pageFormat: format,
+          margin: pw.EdgeInsets.fromLTRB(sw + 26, 36, 32, 36),
+          buildBackground: (ctx) => pw.FullPage(
+            ignoreMargins: true,
+            child: pw.Stack(children: [
+              pw.Positioned(
+                left: 0,
+                top: 0,
+                child: pw.Container(width: sw, height: format.height, color: bg),
+              ),
+              if (ctx.pageNumber == 1) pw.Positioned(left: 0, top: 0, child: sidebar()),
+            ]),
+          ),
         ),
-      ),
-    );
-  }
-
-  pw.Widget _buildExperience(Experience experience) {
-    return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 15),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            experience.company,
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12),
-          ),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Text(
-                experience.role,
-                style: pw.TextStyle(fontSize: 11, fontStyle: pw.FontStyle.italic),
+        build: (ctx) => [
+          k.text(c.name, size: 26, bold: true, color: PdfCtx.ink, lineSpacing: 1.1),
+          if (c.headline.isNotEmpty) ...[
+            pw.SizedBox(height: 3),
+            k.text(c.headline, size: 13, color: bg, bold: true),
+          ],
+          if (c.objective.isNotEmpty) ...[
+            title('SOBRE MIM'),
+            k.text(c.objective, size: 10, lineSpacing: 1.45),
+          ],
+          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA'),
+          for (final e in c.experiences)
+            k.draft(
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 11),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    k.text(e.role, size: 11.5, bold: true),
+                    pw.SizedBox(height: 1),
+                    pw.Row(children: [
+                      pw.Expanded(child: k.text(e.company, size: 10, italic: true, color: bg)),
+                      k.text(c.experiencePeriod(e), size: 9, color: PdfCtx.muted, bold: true),
+                    ]),
+                    pw.SizedBox(height: 3),
+                    k.description(e.description, size: 9.5),
+                  ],
+                ),
               ),
-              pw.Text(
-                '${experience.startDate.year} - ${experience.isCurrent ? "Atual" : experience.endDate?.year ?? ""}',
-                style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+              e.isConfirmed,
+            ),
+          if (c.education.isNotEmpty) title('FORMAÇÃO'),
+          for (final e in c.education)
+            k.draft(
+              pw.Padding(
+                padding: const pw.EdgeInsets.only(bottom: 9),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    k.text(ResumeContent.educationTitle(e), size: 11, bold: true),
+                    pw.Row(children: [
+                      pw.Expanded(child: k.text(e.institution, size: 10, italic: true, color: bg)),
+                      k.text(c.educationPeriod(e), size: 9, color: PdfCtx.muted, bold: true),
+                    ]),
+                  ],
+                ),
               ),
-            ],
-          ),
-          if (experience.description != null)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 4),
-              child: pw.Text(
-                experience.description!,
-                style: const pw.TextStyle(fontSize: 10, lineSpacing: 1.2),
-                textAlign: pw.TextAlign.justify,
-              ),
+              e.isConfirmed,
             ),
         ],
       ),
     );
-  }
-
-  pw.Widget _buildEducation(Education education) {
-    final title = education.fieldOfStudy != null && education.fieldOfStudy!.isNotEmpty
-        ? '${education.fieldOfStudy} – ${education.degree}'
-        : education.degree;
-
-    return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 15),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            title,
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12),
-          ),
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Text(
-                education.institution,
-                style: pw.TextStyle(fontSize: 11, fontStyle: pw.FontStyle.italic),
-              ),
-              pw.Text(
-                '${education.startDate.year} - ${education.isCurrent ? "Atual" : education.endDate?.year ?? ""}',
-                style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatAddress(PersonalData data) {
-    final lines = <String>[];
-    
-    // Line 1: Street, Number - Neighborhood
-    final line1Parts = <String>[];
-    if (data.street != null && data.street!.isNotEmpty) line1Parts.add(data.street!);
-    if (data.number != null && data.number!.isNotEmpty) line1Parts.add(data.number!);
-    if (data.neighborhood != null && data.neighborhood!.isNotEmpty) line1Parts.add(data.neighborhood!);
-    
-    if (line1Parts.isNotEmpty) {
-      // Custom join: "Rua X, 123 - Bairro"
-      var l1 = line1Parts[0];
-      if (line1Parts.length > 1) l1 += ', ${line1Parts[1]}';
-      if (line1Parts.length > 2) l1 += ' - ${line1Parts[2]}';
-      lines.add(l1);
-    }
-
-    // Line 2: City - State
-    var cityState = '';
-    if (data.city != null && data.city!.isNotEmpty) cityState += data.city!;
-    if (data.state != null && data.state!.isNotEmpty) {
-      if (cityState.isNotEmpty) cityState += ' - ';
-      cityState += data.state!;
-    }
-    if (cityState.isNotEmpty) lines.add(cityState);
-
-    // Line 3: ZIP
-    if (data.zipCode != null && data.zipCode!.isNotEmpty) {
-      lines.add('CEP: ${data.zipCode}');
-    }
-
-    // Fallback
-    if (lines.isEmpty && data.address != null && data.address!.isNotEmpty) {
-      return data.address!;
-    }
-
-    return lines.join('\n');
+    return doc.save();
   }
 }

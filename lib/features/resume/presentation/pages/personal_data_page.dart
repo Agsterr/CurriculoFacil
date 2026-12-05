@@ -87,6 +87,23 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                     personalData.copyWith(fullName: value),
                   ),
                 ),
+                const SizedBox(height: 16),
+
+                // Headline (cargo)
+                TextFormField(
+                  initialValue: personalData.headline,
+                  decoration: const InputDecoration(
+                    labelText: 'Cargo ou área de atuação',
+                    prefixIcon: Icon(Icons.work_outline),
+                    hintText: 'Ex: Desenvolvedora Mobile',
+                    helperText: 'Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).',
+                    helperMaxLines: 2,
+                  ),
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (value) => notifier.updatePersonalData(
+                    personalData.copyWith(headline: value.trim().isEmpty ? null : value),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -106,8 +123,7 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Informe seu e-mail';
                     }
-                    final emailRegex =
-                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
                     if (!emailRegex.hasMatch(value)) {
                       return 'E-mail inválido';
                     }

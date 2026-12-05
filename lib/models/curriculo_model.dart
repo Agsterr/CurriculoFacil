@@ -28,6 +28,7 @@ class PersonalData with _$PersonalData {
     required String fullName,
     required String email,
     required String phone,
+    String? headline, // Cargo / título profissional (ex.: Desenvolvedora Mobile)
     String? address, // Deprecated: use structured fields below
     String? street,
     String? number,

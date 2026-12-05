@@ -45,6 +45,10 @@ Adicione este parágrafo à sua política de privacidade (URL):
 >
 > **Microfone:** Solicitamos acesso ao microfone para habilitar a funcionalidade de "Digitação por Voz", facilitando o preenchimento de campos de texto longos (como descrição de experiências). O áudio capturado é processado pelo motor de reconhecimento de fala do seu sistema operacional e convertido em texto em tempo real. Não armazenamos gravações de áudio.
 
+> **Anúncios (Google AdMob):** o aplicativo exibe anúncios antes de baixar ou imprimir o currículo. Para isso, o Google pode usar o identificador de publicidade do aparelho e dados técnicos de uso. O conteúdo do currículo não é enviado ao AdMob. Quando exigido, um aviso de consentimento aparece antes do primeiro anúncio. A compra "Remover anúncios" desliga os anúncios.
+
+O aviso de consentimento (formulário UMP do Google) é criado no AdMob, em **Privacidade e mensagens**, com o link da política de privacidade. Sem a mensagem criada lá, o app não mostra aviso nenhum.
+
 ---
 
 ## 4. Checklist de Aprovação

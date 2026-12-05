@@ -20,7 +20,8 @@ Future<void> loadRealFonts() async {
   final roboto = FontLoader('Roboto')
     ..addFont(bytes('Roboto-Regular.ttf'))
     ..addFont(bytes('Roboto-Medium.ttf'))
-    ..addFont(bytes('Roboto-Bold.ttf'));
+    ..addFont(bytes('Roboto-Bold.ttf'))
+    ..addFont(bytes('Roboto-Black.ttf'));
   await roboto.load();
   final icons = FontLoader('MaterialIcons')..addFont(bytes('MaterialIcons-Regular.otf'));
   await icons.load();

@@ -6,7 +6,6 @@ import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../shared/widgets/app_ui.dart';
-import '../widgets/new_resume_sheet.dart';
 import '../widgets/template_thumbnail.dart';
 
 class ResumeListPage extends ConsumerWidget {
@@ -113,17 +112,12 @@ class ResumeListPage extends ConsumerWidget {
     );
   }
 
+  /// Cria o currículo e já abre o passo a passo (o modelo se escolhe no fim).
   Future<void> _createNewResume(BuildContext context, WidgetRef ref) async {
-    final result = await showModalBottomSheet<NewResumeChoice>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const NewResumeSheet(),
-    );
-    if (result == null) return;
     await ref
         .read(currentCurriculoServiceProvider.notifier)
-        .createNew(title: result.title, templateId: result.templateId);
-    if (context.mounted) context.push('/edit');
+        .createNew(title: 'Meu currículo', templateId: TemplateCatalog.ats.id);
+    if (context.mounted) context.push('/guide');
   }
 }
 

@@ -5,6 +5,8 @@ import 'package:printing/printing.dart';
 import '../../../../core/services/ads/ad_service.dart';
 import '../../../../core/services/ads/export_gate.dart';
 import '../../../../core/services/pdf/pdf_generator_service.dart';
+import '../../../../core/services/premium/premium_service.dart';
+import '../widgets/remove_ads_sheet.dart';
 import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../shared/widgets/app_ui.dart';
@@ -34,14 +36,20 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
   void initState() {
     super.initState();
     // Deixa o anúncio carregado antes de a pessoa tocar em "Baixar".
-    ref.read(adServiceProvider).preload();
+    if (!ref.read(premiumProvider).isPremium) {
+      ref.read(adServiceProvider).preload();
+    }
   }
 
   Future<void> _export(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await runWithAd(ref.read(adServiceProvider), action);
+      await runWithAd(
+        ref.read(adServiceProvider),
+        action,
+        premium: ref.read(premiumProvider).isPremium,
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -57,6 +65,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
   Widget build(BuildContext context) {
     final resume = ref.watch(currentCurriculoServiceProvider);
     final draft = ref.watch(draftModeProvider);
+    final premium = ref.watch(premiumProvider);
     final theme = Theme.of(context);
 
     if (resume == null) {
@@ -168,13 +177,23 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              'Um anúncio rápido abre antes do download. É ele que mantém o app grátis.',
-              textAlign: TextAlign.center,
-              style:
-                  theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
+            const SizedBox(height: 2),
+            if (premium.isPremium)
+              Text(
+                'Sem anúncios. Obrigado por apoiar o app!',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              )
+            else
+              TextButton(
+                onPressed: () => RemoveAdsSheet.show(context),
+                style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(40),
+                    textStyle: const TextStyle(fontSize: 14)),
+                child: Text('Um anúncio abre antes do download. '
+                    'Remover por ${premium.price} (uma vez só)'),
+              ),
           ],
         ),
       ),

@@ -3,7 +3,7 @@ import 'package:curriculofacil/features/resume/presentation/pages/home_page.dart
 import 'package:curriculofacil/features/resume/presentation/pages/resume_list_page.dart';
 import 'package:curriculofacil/features/resume/presentation/pages/resume_preview_page.dart';
 import 'package:curriculofacil/features/resume/presentation/widgets/ats_widgets.dart';
-import 'package:curriculofacil/features/resume/presentation/widgets/new_resume_sheet.dart';
+import 'package:curriculofacil/features/resume/presentation/pages/guided_flow_page.dart';
 import 'package:curriculofacil/features/resume/presentation/widgets/resume_customization_sheet.dart';
 import 'package:curriculofacil/features/resume/domain/services/ats_analyzer.dart';
 import 'package:curriculofacil/services/curriculo_service.dart';
@@ -39,9 +39,12 @@ void main() {
         size: const Size(360, 740),
         overrides: [curriculoListServiceProvider.overrideWith(() => FakeList([]))]);
   });
-  testWidgets('novo', (t) async {
-    await shot(t, 'novo', const Scaffold(bottomSheet: NewResumeSheet(), body: SizedBox()));
-  });
+  for (final step in GuideStep.values) {
+    testWidgets('guia ${step.name}', (t) async {
+      await shot(t, 'guia_${step.name}', GuidedFlowPage(startAt: step),
+          overrides: cur, size: const Size(360, 740));
+    });
+  }
   testWidgets('editor', (t) async {
     await shot(t, 'editor', const HomePage(), overrides: cur);
   });

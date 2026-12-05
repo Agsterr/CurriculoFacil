@@ -29,4 +29,10 @@ void main() {
     await runWithAd(ads, () async => ads.log.add('exportou'));
     expect(ads.log, ['anuncio', 'exportou']);
   });
+
+  test('quem comprou "sem anúncios" baixa direto', () async {
+    final ads = _FakeAds();
+    await runWithAd(ads, () async => ads.log.add('exportou'), premium: true);
+    expect(ads.log, ['exportou']);
+  });
 }

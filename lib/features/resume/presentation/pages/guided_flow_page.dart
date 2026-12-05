@@ -1,0 +1,1353 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
+import '../../../../core/services/pdf/template_catalog.dart';
+import '../../../../models/curriculo_model.dart';
+import '../../../../services/curriculo_service.dart';
+import '../../../../shared/widgets/speech_text_field.dart';
+import '../../domain/services/ats_analyzer.dart';
+import '../../domain/services/guided_helpers.dart';
+import '../widgets/ats_widgets.dart';
+import '../widgets/template_thumbnail.dart';
+
+/// Etapas do modo passo a passo. Uma pergunta por tela.
+enum GuideStep {
+  welcome,
+  name,
+  headline,
+  contact,
+  city,
+  hasExperience,
+  experienceForm,
+  moreExperience,
+  education,
+  skills,
+  hasLanguage,
+  languageForm,
+  moreLanguage,
+  summary,
+  style,
+  done,
+}
+
+/// Número do passo mostrado na barra (as telas de um mesmo assunto contam uma vez).
+const _totalSteps = 10;
+int _stepNumber(GuideStep s) => switch (s) {
+      GuideStep.welcome => 0,
+      GuideStep.name => 1,
+      GuideStep.headline => 2,
+      GuideStep.contact => 3,
+      GuideStep.city => 4,
+      GuideStep.hasExperience || GuideStep.experienceForm || GuideStep.moreExperience => 5,
+      GuideStep.education => 6,
+      GuideStep.skills => 7,
+      GuideStep.hasLanguage || GuideStep.languageForm || GuideStep.moreLanguage => 8,
+      GuideStep.summary => 9,
+      GuideStep.style => 10,
+      GuideStep.done => 10,
+    };
+
+class GuidedFlowPage extends ConsumerStatefulWidget {
+  /// Só para testes/capturas: abre direto em uma etapa.
+  @visibleForTesting
+  final GuideStep? startAt;
+  const GuidedFlowPage({super.key, this.startAt});
+
+  @override
+  ConsumerState<GuidedFlowPage> createState() => _GuidedFlowPageState();
+}
+
+class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
+  late GuideStep _step;
+  final _history = <GuideStep>[];
+  String? _error;
+
+  // Campos de texto (preenchidos com o que já existe no currículo).
+  final _name = TextEditingController();
+  final _headline = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
+  final _city = TextEditingController();
+  final _state = TextEditingController();
+  final _summary = TextEditingController();
+  final _company = TextEditingController();
+  final _role = TextEditingController();
+  final _desc = TextEditingController();
+  final _school = TextEditingController();
+  final _course = TextEditingController();
+  final _skill = TextEditingController();
+  final _otherLang = TextEditingController();
+
+  // Experiência em edição
+  int _expStartMonth = DateTime.now().month;
+  int _expStartYear = DateTime.now().year - 1;
+  int _expEndMonth = DateTime.now().month;
+  int _expEndYear = DateTime.now().year;
+  bool _expCurrent = false;
+
+  // Formação em edição
+  String? _eduLevel;
+  int _eduStartYear = DateTime.now().year - 4;
+  int _eduEndYear = DateTime.now().year;
+  bool _eduCurrent = false;
+
+  // Idioma em edição
+  String? _langName;
+
+  @override
+  void initState() {
+    super.initState();
+    final r = ref.read(currentCurriculoServiceProvider);
+    if (r != null) {
+      final p = r.personalData;
+      _name.text = p.fullName;
+      _headline.text = p.headline ?? '';
+      _email.text = p.email;
+      _phone.text = p.phone;
+      _city.text = p.city ?? '';
+      _state.text = p.state ?? '';
+      _summary.text =
+          p.professionalObjective.isNotEmpty ? p.professionalObjective : r.professionalObjective;
+      _school.text = '';
+    }
+    _step = widget.startAt ?? _initialStep(r);
+  }
+
+  GuideStep _initialStep(Resume? r) {
+    if (r == null) return GuideStep.welcome;
+    final p = r.personalData;
+    if (p.fullName.trim().isEmpty) return GuideStep.welcome;
+    if ((p.headline ?? '').trim().isEmpty) return GuideStep.headline;
+    if (p.email.trim().isEmpty || p.phone.trim().isEmpty) return GuideStep.contact;
+    if ((p.city ?? '').trim().isEmpty) return GuideStep.city;
+    if (r.experiences.isEmpty) return GuideStep.hasExperience;
+    if (r.education.isEmpty) return GuideStep.education;
+    if (r.skills.isEmpty) return GuideStep.skills;
+    return GuideStep.summary;
+  }
+
+  @override
+  void dispose() {
+    for (final c in [
+      _name, _headline, _email, _phone, _city, _state, _summary, //
+      _company, _role, _desc, _school, _course, _skill, _otherLang,
+    ]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  // ---- navegação -------------------------------------------------------
+
+  void _go(GuideStep next) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _history.add(_step);
+      _step = next;
+      _error = null;
+    });
+  }
+
+  void _back() {
+    if (_history.isEmpty) {
+      context.go('/');
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _step = _history.removeLast();
+      _error = null;
+    });
+  }
+
+  bool _fail(String message) {
+    setState(() => _error = message);
+    return false;
+  }
+
+  CurrentCurriculoService get _n => ref.read(currentCurriculoServiceProvider.notifier);
+
+  PersonalData get _p => ref.read(currentCurriculoServiceProvider)!.personalData;
+
+  // ---- ações de cada etapa ---------------------------------------------
+
+  void _saveName() {
+    final v = _name.text.trim();
+    if (v.split(RegExp(r'\s+')).length < 2) {
+      _fail('Escreva seu nome e sobrenome para continuar.');
+      return;
+    }
+    _n.updatePersonalData(_p.copyWith(fullName: v));
+    _go(GuideStep.headline);
+  }
+
+  void _saveHeadline() {
+    final v = _headline.text.trim();
+    if (v.isEmpty) {
+      _fail('Escreva o tipo de trabalho que você procura.');
+      return;
+    }
+    _n.updatePersonalData(_p.copyWith(headline: v));
+    _go(GuideStep.contact);
+  }
+
+  void _saveContact() {
+    final mail = _email.text.trim();
+    final phone = _phone.text.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(mail)) {
+      _fail('Confira o e-mail. Exemplo: maria@gmail.com');
+      return;
+    }
+    if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
+      _fail('Confira o telefone. Escreva com o DDD.');
+      return;
+    }
+    _n.updatePersonalData(_p.copyWith(email: mail, phone: phone));
+    _go(GuideStep.city);
+  }
+
+  void _saveCity() {
+    final c = _city.text.trim();
+    if (c.isEmpty) {
+      _fail('Escreva o nome da sua cidade.');
+      return;
+    }
+    final uf = _state.text.trim().toUpperCase();
+    _n.updatePersonalData(_p.copyWith(city: c, state: uf.isEmpty ? null : uf));
+    _go(GuideStep.hasExperience);
+  }
+
+  void _startExperience() {
+    _company.clear();
+    _role.clear();
+    _desc.clear();
+    _expCurrent = false;
+    _go(GuideStep.experienceForm);
+  }
+
+  void _saveExperience() {
+    if (_company.text.trim().isEmpty) {
+      _fail('Escreva o nome da empresa.');
+      return;
+    }
+    if (_role.text.trim().isEmpty) {
+      _fail('Escreva qual era o seu cargo ou função.');
+      return;
+    }
+    final start = DateTime(_expStartYear, _expStartMonth);
+    final end = DateTime(_expEndYear, _expEndMonth);
+    if (!_expCurrent && end.isBefore(start)) {
+      _fail('A data de saída não pode ser antes da data de entrada.');
+      return;
+    }
+    _n.addExperience(Experience(
+      id: const Uuid().v4(),
+      company: _company.text.trim(),
+      role: _role.text.trim(),
+      startDate: start,
+      endDate: _expCurrent ? null : end,
+      isCurrent: _expCurrent,
+      description: _desc.text.trim(),
+    ));
+    _go(GuideStep.moreExperience);
+  }
+
+  void _saveEducation() {
+    if (_eduLevel == null) {
+      _fail('Toque na sua escolaridade.');
+      return;
+    }
+    if (_school.text.trim().isEmpty) {
+      _fail('Escreva o nome da escola ou faculdade.');
+      return;
+    }
+    if (!_eduCurrent && _eduEndYear < _eduStartYear) {
+      _fail('O ano de término não pode ser antes do início.');
+      return;
+    }
+    final course = _course.text.trim();
+    _n.addEducation(Education(
+      id: const Uuid().v4(),
+      institution: _school.text.trim(),
+      degree: _eduLevel!,
+      fieldOfStudy: course.isEmpty ? null : course,
+      startDate: DateTime(_eduStartYear),
+      endDate: _eduCurrent ? null : DateTime(_eduEndYear, 12),
+      isCurrent: _eduCurrent,
+    ));
+    _go(GuideStep.skills);
+  }
+
+  bool _hasSkill(String name) => ref
+      .read(currentCurriculoServiceProvider)!
+      .skills
+      .any((s) => s.name.toLowerCase() == name.toLowerCase());
+
+  void _toggleSkill(String name) {
+    final r = ref.read(currentCurriculoServiceProvider)!;
+    final existing = r.skills.where((s) => s.name.toLowerCase() == name.toLowerCase()).toList();
+    if (existing.isNotEmpty) {
+      _n.removeSkill(existing.first.id);
+    } else {
+      _n.addSkill(Skill(id: const Uuid().v4(), name: name, proficiency: 1.0));
+    }
+  }
+
+  void _addTypedSkill() {
+    final v = _skill.text.trim();
+    if (v.isEmpty) return;
+    if (!_hasSkill(v)) {
+      _n.addSkill(Skill(id: const Uuid().v4(), name: v, proficiency: 1.0));
+    }
+    _skill.clear();
+    setState(() {});
+  }
+
+  void _saveLanguage(LanguageProficiency level) {
+    final name = _langName == 'Outro' ? _otherLang.text.trim() : (_langName ?? '');
+    if (name.isEmpty) {
+      _fail('Toque no idioma ou escreva qual é.');
+      return;
+    }
+    _n.addLanguage(Language(
+      id: const Uuid().v4(),
+      name: name,
+      proficiency: level,
+    ));
+    _langName = null;
+    _otherLang.clear();
+    _go(GuideStep.moreLanguage);
+  }
+
+  void _saveSummary() {
+    final v = _summary.text.trim();
+    _n.updatePersonalData(_p.copyWith(professionalObjective: v));
+    _go(GuideStep.style);
+  }
+
+  void _writeSummaryForMe() {
+    final r = ref.read(currentCurriculoServiceProvider)!;
+    setState(() {
+      _summary.text = GuidedHelpers.draftSummary(r);
+      _error = null;
+    });
+  }
+
+  void _pickStyle(TemplateInfo t) {
+    final r = ref.read(currentCurriculoServiceProvider)!;
+    final wasSuggested =
+        r.style.primaryColor == TemplateCatalog.byId(r.style.templateId).suggestedColor;
+    _n.updateStyle(r.style.copyWith(
+      templateId: t.id,
+      primaryColor: wasSuggested ? t.suggestedColor : r.style.primaryColor,
+    ));
+  }
+
+  // ---- construção da tela ---------------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    final resume = ref.watch(currentCurriculoServiceProvider);
+    final theme = Theme.of(context);
+    if (resume == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: FilledButton(
+            onPressed: () => context.go('/'),
+            child: const Text('Voltar ao início'),
+          ),
+        ),
+      );
+    }
+
+    final n = _stepNumber(_step);
+    final content = _content(resume);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Voltar',
+            iconSize: 30,
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: _back,
+          ),
+          title: Text(
+            _step == GuideStep.welcome || _step == GuideStep.done
+                ? 'Currículo Fácil'
+                : 'Passo $n de $_totalSteps',
+            style: theme.textTheme.titleMedium,
+          ),
+          actions: [
+            TextButton.icon(
+              onPressed: () => context.go('/'),
+              icon: const Icon(Icons.close_rounded),
+              label: const Text('Sair'),
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(10),
+            child: LinearProgressIndicator(
+              value: n / _totalSteps,
+              minHeight: 10,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0.06, 0),
+                      end: Offset.zero,
+                    ).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(key: ValueKey(_step), child: content),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _content(Resume r) {
+    return switch (_step) {
+      GuideStep.welcome => _welcome(),
+      GuideStep.name => _textStep(
+          tip: 'Escreva do jeito que você quer que apareça no currículo.',
+          title: 'Qual é o seu nome completo?',
+          fields: [
+            _field(_name, 'Nome e sobrenome',
+                icon: Icons.person_outline,
+                caps: TextCapitalization.words,
+                action: TextInputAction.done,
+                onDone: _saveName),
+          ],
+          onNext: _saveName,
+        ),
+      GuideStep.headline => _textStep(
+          tip: 'Os robôs das empresas comparam isso com o nome da vaga.',
+          title: 'Que tipo de trabalho você procura?',
+          fields: [
+            _field(_headline, 'Ex.: Auxiliar administrativo',
+                icon: Icons.work_outline,
+                caps: TextCapitalization.sentences,
+                action: TextInputAction.done,
+                onDone: _saveHeadline),
+          ],
+          chips: [
+            'Auxiliar administrativo',
+            'Vendedor(a)',
+            'Atendente',
+            'Motorista',
+            'Auxiliar de serviços gerais',
+          ],
+          onChip: (v) => setState(() => _headline.text = v),
+          onNext: _saveHeadline,
+        ),
+      GuideStep.contact => _textStep(
+          tip: 'É por aqui que as empresas vão te chamar.',
+          title: 'Como as empresas falam com você?',
+          fields: [
+            _field(_phone, 'Telefone com DDD',
+                icon: Icons.phone_outlined, keyboard: TextInputType.phone, mic: false),
+            _field(_email, 'E-mail',
+                icon: Icons.email_outlined,
+                keyboard: TextInputType.emailAddress,
+                action: TextInputAction.done,
+                onDone: _saveContact,
+                mic: false),
+          ],
+          onNext: _saveContact,
+        ),
+      GuideStep.city => _textStep(
+          tip: 'Só a cidade. Não precisa escrever o endereço da sua casa.',
+          title: 'Em qual cidade você mora?',
+          fields: [
+            _field(_city, 'Cidade',
+                icon: Icons.location_city_outlined, caps: TextCapitalization.words),
+            _field(_state, 'Estado (sigla). Ex.: SP',
+                icon: Icons.map_outlined,
+                caps: TextCapitalization.characters,
+                action: TextInputAction.done,
+                onDone: _saveCity,
+                mic: false),
+          ],
+          onNext: _saveCity,
+        ),
+      GuideStep.hasExperience => _choiceStep(
+          tip: 'Pode ser carteira assinada, bico, estágio ou trabalho voluntário.',
+          title: 'Você já trabalhou antes?',
+          choices: [
+            _Choice('Sim, já trabalhei', Icons.thumb_up_alt_outlined, _startExperience),
+            _Choice(
+                'Ainda não', Icons.sentiment_satisfied_outlined, () => _go(GuideStep.education)),
+          ],
+        ),
+      GuideStep.experienceForm => _experienceForm(),
+      GuideStep.moreExperience => _choiceStep(
+          tip: 'Você já adicionou ${r.experiences.length} '
+              '${r.experiences.length == 1 ? 'trabalho' : 'trabalhos'}.',
+          title: 'Quer adicionar outro trabalho?',
+          choices: [
+            _Choice('Sim, adicionar outro', Icons.add_circle_outline, _startExperience),
+            _Choice('Não, já está bom', Icons.check_circle_outline, () => _go(GuideStep.education)),
+          ],
+        ),
+      GuideStep.education => _educationForm(),
+      GuideStep.skills => _skillsStep(r),
+      GuideStep.hasLanguage => _choiceStep(
+          tip: 'Inglês, espanhol... Isso é um ponto a mais no currículo.',
+          title: 'Você fala outro idioma?',
+          choices: [
+            _Choice('Sim, falo', Icons.translate, () => _go(GuideStep.languageForm)),
+            _Choice('Não', Icons.skip_next_outlined, () => _go(GuideStep.summary)),
+          ],
+        ),
+      GuideStep.languageForm => _languageForm(),
+      GuideStep.moreLanguage => _choiceStep(
+          tip: 'Idioma adicionado.',
+          title: 'Quer adicionar mais um idioma?',
+          choices: [
+            _Choice('Sim', Icons.add_circle_outline, () => _go(GuideStep.languageForm)),
+            _Choice('Não, continuar', Icons.arrow_forward_rounded, () => _go(GuideStep.summary)),
+          ],
+        ),
+      GuideStep.summary => _summaryStep(),
+      GuideStep.style => _styleStep(r),
+      GuideStep.done => _doneStep(r),
+    };
+  }
+
+  // ---- peças comuns ----------------------------------------------------
+
+  Widget _frame({
+    required String tip,
+    required String title,
+    required List<Widget> children,
+    String? nextLabel,
+    VoidCallback? onNext,
+    String? skipLabel,
+    VoidCallback? onSkip,
+  }) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            children: [
+              _TutorBubble(tip),
+              const SizedBox(height: 22),
+              Text(
+                title,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ...children,
+              if (_error != null) ...[
+                const SizedBox(height: 14),
+                _ErrorBox(_error!),
+              ],
+            ],
+          ),
+        ),
+        if (onNext != null)
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            decoration: BoxDecoration(
+              color: theme.scaffoldBackgroundColor,
+              border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(64),
+                      textStyle: _bt(context, 22, FontWeight.w800),
+                    ),
+                    onPressed: onNext,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            nextLabel ?? 'Continuar',
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(Icons.arrow_forward_rounded, size: 28),
+                      ],
+                    ),
+                  ),
+                ),
+                if (onSkip != null)
+                  TextButton(
+                    onPressed: onSkip,
+                    style: TextButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52), textStyle: _bt(context, 18)),
+                    child: Text(skipLabel ?? 'Pular esta pergunta'),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _field(
+    TextEditingController c,
+    String label, {
+    IconData? icon,
+    TextCapitalization caps = TextCapitalization.none,
+    TextInputType? keyboard,
+    TextInputAction action = TextInputAction.next,
+    VoidCallback? onDone,
+    bool mic = true,
+    int maxLines = 1,
+  }) {
+    final field = mic && maxLines == 1 && keyboard == null
+        ? SpeechTextField(
+            controller: c,
+            labelText: label,
+            prefixIcon: icon,
+            onSubmitted: onDone == null ? null : (_) => onDone(),
+          )
+        : TextField(
+            controller: c,
+            keyboardType: keyboard ?? (maxLines > 1 ? TextInputType.multiline : TextInputType.text),
+            textCapitalization: caps,
+            textInputAction: maxLines > 1 ? TextInputAction.newline : action,
+            maxLines: maxLines,
+            minLines: maxLines > 1 ? maxLines : 1,
+            style: const TextStyle(fontSize: 22),
+            onSubmitted: onDone == null ? null : (_) => onDone(),
+            decoration: InputDecoration(
+              labelText: label,
+              prefixIcon: icon == null ? null : Icon(icon, size: 28),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              alignLabelWithHint: maxLines > 1,
+            ),
+          );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: field,
+    );
+  }
+
+  Widget _textStep({
+    required String tip,
+    required String title,
+    required List<Widget> fields,
+    required VoidCallback onNext,
+    List<String>? chips,
+    ValueChanged<String>? onChip,
+  }) {
+    return _frame(
+      tip: tip,
+      title: title,
+      onNext: onNext,
+      children: [
+        ...fields,
+        if (chips != null) ...[
+          const Text('Ou toque em uma sugestão:', style: TextStyle(fontSize: 18)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final c in chips)
+                ActionChip(
+                  label: Text(c, style: const TextStyle(fontSize: 18)),
+                  padding: const EdgeInsets.all(10),
+                  onPressed: () => onChip?.call(c),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _choiceStep({
+    required String tip,
+    required String title,
+    required List<_Choice> choices,
+  }) {
+    return _frame(
+      tip: tip,
+      title: title,
+      children: [
+        for (var i = 0; i < choices.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _BigChoice(choice: choices[i], primary: i == 0),
+          ),
+      ],
+    );
+  }
+
+  Widget _welcome() {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+            children: [
+              Center(
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [Color(0xFF1E3FFF), Color(0xFF6D28D9)]),
+                    borderRadius: BorderRadius.circular(32),
+                  ),
+                  child: const Icon(Icons.waving_hand_rounded, color: Colors.white, size: 58),
+                ),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                'Vamos montar seu currículo juntos!',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
+              ),
+              const SizedBox(height: 18),
+              const _Bullet(Icons.looks_one_outlined, 'Eu faço uma pergunta de cada vez.'),
+              const _Bullet(
+                  Icons.touch_app_outlined, 'Você responde e toca no botão grande para continuar.'),
+              const _Bullet(Icons.mic_none, 'Não gosta de digitar? Toque no microfone e fale.'),
+              const _Bullet(
+                  Icons.save_outlined, 'Tudo é salvo sozinho. Pode parar e voltar depois.'),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(68),
+              textStyle: _bt(context, 24, FontWeight.w800),
+            ),
+            onPressed: () => _go(GuideStep.name),
+            child: const Text('Vamos começar'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ---- etapas com formulário -------------------------------------------
+
+  Widget _experienceForm() {
+    return _frame(
+      tip: 'Comece pelo trabalho mais recente. Pode adicionar outros depois.',
+      title: 'Conte sobre esse trabalho',
+      nextLabel: 'Salvar trabalho',
+      onNext: _saveExperience,
+      children: [
+        _field(_company, 'Nome da empresa',
+            icon: Icons.business_outlined, caps: TextCapitalization.words),
+        _field(_role, 'Seu cargo ou função',
+            icon: Icons.badge_outlined, caps: TextCapitalization.sentences),
+        const _Label('Quando você começou?'),
+        _MonthYear(
+          month: _expStartMonth,
+          year: _expStartYear,
+          onChanged: (m, y) => setState(() {
+            _expStartMonth = m;
+            _expStartYear = y;
+          }),
+        ),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Trabalho aqui até hoje', style: TextStyle(fontSize: 20)),
+          value: _expCurrent,
+          onChanged: (v) => setState(() => _expCurrent = v),
+        ),
+        if (!_expCurrent) ...[
+          const _Label('Quando você saiu?'),
+          _MonthYear(
+            month: _expEndMonth,
+            year: _expEndYear,
+            onChanged: (m, y) => setState(() {
+              _expEndMonth = m;
+              _expEndYear = y;
+            }),
+          ),
+        ],
+        const SizedBox(height: 18),
+        _field(_desc, 'O que você fazia? (uma coisa por linha)',
+            icon: Icons.notes, caps: TextCapitalization.sentences, maxLines: 5, mic: false),
+        const Text(
+          'Ex.: Atendia clientes no balcão\nOrganizava o estoque',
+          style: TextStyle(fontSize: 16, color: Colors.black54),
+        ),
+      ],
+    );
+  }
+
+  Widget _educationForm() {
+    const levels = [
+      'Ensino Fundamental',
+      'Ensino Médio',
+      'Curso Técnico',
+      'Graduação',
+      'Pós-graduação',
+    ];
+    final needsCourse =
+        _eduLevel == 'Curso Técnico' || _eduLevel == 'Graduação' || _eduLevel == 'Pós-graduação';
+    return _frame(
+      tip: 'Mesmo que seja o ensino médio, coloque. As empresas pedem.',
+      title: 'Até onde você estudou?',
+      onNext: _saveEducation,
+      onSkip: () => _go(GuideStep.skills),
+      skipLabel: 'Pular esta pergunta',
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final l in levels)
+              ChoiceChip(
+                label: Text(l, style: const TextStyle(fontSize: 19)),
+                padding: const EdgeInsets.all(12),
+                selected: _eduLevel == l,
+                onSelected: (_) => setState(() {
+                  _eduLevel = l;
+                  _error = null;
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _field(_school, 'Nome da escola ou faculdade',
+            icon: Icons.school_outlined, caps: TextCapitalization.words),
+        if (needsCourse)
+          _field(_course, 'Qual curso?',
+              icon: Icons.menu_book_outlined, caps: TextCapitalization.words),
+        const _Label('Ano que começou'),
+        _YearDropdown(
+          year: _eduStartYear,
+          onChanged: (y) => setState(() => _eduStartYear = y),
+        ),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Ainda estou estudando', style: TextStyle(fontSize: 20)),
+          value: _eduCurrent,
+          onChanged: (v) => setState(() => _eduCurrent = v),
+        ),
+        if (!_eduCurrent) ...[
+          const _Label('Ano que terminou'),
+          _YearDropdown(
+            year: _eduEndYear,
+            onChanged: (y) => setState(() => _eduEndYear = y),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _skillsStep(Resume r) {
+    return _frame(
+      tip: 'Toque nas que combinam com você. Toque de novo para tirar.',
+      title: 'O que você sabe fazer bem?',
+      onNext: () => _go(GuideStep.hasLanguage),
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final s in {...GuidedHelpers.skillSuggestions, ...r.skills.map((e) => e.name)})
+              FilterChip(
+                label: Text(s, style: const TextStyle(fontSize: 19)),
+                padding: const EdgeInsets.all(12),
+                selected: _hasSkill(s),
+                showCheckmark: true,
+                onSelected: (_) {
+                  _toggleSkill(s);
+                  setState(() {});
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _skill,
+                style: const TextStyle(fontSize: 22),
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _addTypedSkill(),
+                decoration: const InputDecoration(
+                  labelText: 'Outra habilidade',
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            IconButton.filled(
+              tooltip: 'Adicionar',
+              iconSize: 32,
+              style: IconButton.styleFrom(minimumSize: const Size(64, 64)),
+              onPressed: _addTypedSkill,
+              icon: const Icon(Icons.add),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _languageForm() {
+    const names = ['Inglês', 'Espanhol', 'Francês', 'Italiano', 'Alemão', 'Outro'];
+    final levels = {
+      'Básico': LanguageProficiency.basic,
+      'Intermediário': LanguageProficiency.intermediate,
+      'Avançado': LanguageProficiency.advanced,
+      'Fluente': LanguageProficiency.fluent,
+    };
+    return _frame(
+      tip: 'Primeiro escolha o idioma. Depois toque no seu nível.',
+      title: 'Qual idioma você fala?',
+      children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final n in names)
+              ChoiceChip(
+                label: Text(n, style: const TextStyle(fontSize: 20)),
+                padding: const EdgeInsets.all(12),
+                selected: _langName == n,
+                onSelected: (_) => setState(() {
+                  _langName = n;
+                  _error = null;
+                }),
+              ),
+          ],
+        ),
+        if (_langName == 'Outro') ...[
+          const SizedBox(height: 16),
+          _field(_otherLang, 'Qual idioma?', icon: Icons.translate, caps: TextCapitalization.words),
+        ],
+        const SizedBox(height: 22),
+        const _Label('Qual é o seu nível? (toque para salvar)'),
+        for (final e in levels.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(60),
+                textStyle: _bt(context, 21, FontWeight.w700),
+              ),
+              onPressed: () => _saveLanguage(e.value),
+              child: Text(e.key),
+            ),
+          ),
+        TextButton(
+          onPressed: () => _go(GuideStep.summary),
+          style: TextButton.styleFrom(
+              minimumSize: const Size.fromHeight(52), textStyle: _bt(context, 18)),
+          child: const Text('Cancelar e continuar'),
+        ),
+      ],
+    );
+  }
+
+  Widget _summaryStep() {
+    return _frame(
+      tip: 'É um parágrafo curto sobre você. O botão abaixo escreve um para você.',
+      title: 'Quer um resumo sobre você?',
+      nextLabel: 'Continuar',
+      onNext: _saveSummary,
+      onSkip: () {
+        _go(GuideStep.style);
+      },
+      skipLabel: 'Pular esta pergunta',
+      children: [
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(64),
+            textStyle: _bt(context, 21, FontWeight.w700),
+          ),
+          onPressed: _writeSummaryForMe,
+          icon: const Icon(Icons.auto_awesome, size: 28),
+          label: const Text('Escrever para mim'),
+        ),
+        const SizedBox(height: 18),
+        _field(_summary, 'Seu resumo',
+            icon: Icons.flag_outlined, caps: TextCapitalization.sentences, maxLines: 6, mic: false),
+        const Text('Você pode mudar o texto como quiser.', style: TextStyle(fontSize: 17)),
+      ],
+    );
+  }
+
+  Widget _styleStep(Resume r) {
+    final info = TemplateCatalog.byId(r.style.templateId);
+    return _frame(
+      tip: 'Deslize para o lado e toque no modelo que você mais gostou.',
+      title: 'Escolha o modelo do currículo',
+      nextLabel: 'Ver meu currículo',
+      onNext: () => _go(GuideStep.done),
+      children: [
+        TemplatePicker(
+          selectedId: r.style.templateId,
+          color: Color(r.style.primaryColor),
+          thumbWidth: 92,
+          ownColors: false,
+          onSelected: _pickStyle,
+        ),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              info.atsFriendly ? Icons.verified_outlined : Icons.info_outline,
+              size: 26,
+              color: info.atsFriendly ? const Color(0xFF16A34A) : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${info.name}: ${info.description}',
+                style: const TextStyle(fontSize: 18, height: 1.3),
+              ),
+            ),
+          ],
+        ),
+        if (info.atsFriendly) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Marcado com ATS = fácil de ser lido pelos sistemas das empresas.',
+            style: TextStyle(fontSize: 16),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _doneStep(Resume r) {
+    final theme = Theme.of(context);
+    final report = AtsAnalyzer.analyze(r);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+            children: [
+              Center(
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF16A34A),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check_rounded, color: Colors.white, size: 72),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Parabéns! Seu currículo está pronto.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
+              ),
+              const SizedBox(height: 18),
+              AtsScoreCard(
+                report: report,
+                onTap: () => AtsSheet.show(context, report),
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Toque em "Ver e baixar" para conferir e salvar o PDF. '
+                'Um anúncio rápido abre antes do download.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, height: 1.3),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(68),
+                  textStyle: _bt(context, 23, FontWeight.w800),
+                ),
+                onPressed: () => context.go('/preview'),
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 30),
+                label: const Text('Ver e baixar'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  textStyle: _bt(context, 19),
+                ),
+                onPressed: () => context.go('/edit'),
+                child: const Text('Revisar ou mudar'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---- widgets de apoio ----------------------------------------------------
+
+class _Choice {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  const _Choice(this.label, this.icon, this.onTap);
+}
+
+class _BigChoice extends StatelessWidget {
+  final _Choice choice;
+  final bool primary;
+  const _BigChoice({required this.choice, required this.primary});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final bg = primary ? scheme.primary : scheme.surface;
+    final fg = primary ? scheme.onPrimary : scheme.primary;
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: choice.onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 84),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: primary ? null : Border.all(color: scheme.primary, width: 2.5),
+          ),
+          child: Row(
+            children: [
+              Icon(choice.icon, size: 36, color: fg),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  choice.label,
+                  style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: fg),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 34, color: fg),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Balão do "tutor": explica em uma frase o que fazer.
+class _TutorBubble extends StatelessWidget {
+  final String text;
+  const _TutorBubble(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: scheme.primary,
+            child: Icon(Icons.support_agent_rounded, color: scheme.onPrimary, size: 26),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 19,
+                  height: 1.3,
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorBox extends StatelessWidget {
+  final String text;
+  const _ErrorBox(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, color: scheme.onErrorContainer, size: 28),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(text,
+                  style: TextStyle(
+                      fontSize: 19, fontWeight: FontWeight.w600, color: scheme.onErrorContainer)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Bullet extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  const _Bullet(this.icon, this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(text, style: const TextStyle(fontSize: 20, height: 1.3)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+      );
+}
+
+const _months = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', //
+  'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
+
+class _MonthYear extends StatelessWidget {
+  final int month;
+  final int year;
+  final void Function(int month, int year) onChanged;
+  const _MonthYear({required this.month, required this.year, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: DropdownButtonFormField<int>(
+            value: month,
+            isExpanded: true,
+            style: _bt(context, 20, null, Theme.of(context).colorScheme.onSurface),
+            items: [
+              for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text(_months[i - 1])),
+            ],
+            onChanged: (v) => onChanged(v ?? month, year),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 2,
+          child: _YearDropdown(year: year, onChanged: (y) => onChanged(month, y)),
+        ),
+      ],
+    );
+  }
+}
+
+class _YearDropdown extends StatelessWidget {
+  final int year;
+  final ValueChanged<int> onChanged;
+  const _YearDropdown({required this.year, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now().year;
+    return DropdownButtonFormField<int>(
+      value: year,
+      isExpanded: true,
+      style: _bt(context, 20, null, Theme.of(context).colorScheme.onSurface),
+      items: [
+        for (var y = now + 5; y >= now - 70; y--) DropdownMenuItem(value: y, child: Text('$y')),
+      ],
+      onChanged: (v) => onChanged(v ?? year),
+    );
+  }
+}
+
+/// Estilo grande que herda a fonte do tema (estilos de botão não herdam sozinhos).
+TextStyle _bt(BuildContext context, double size, [FontWeight? weight, Color? color]) =>
+    Theme.of(context)
+        .textTheme
+        .bodyLarge!
+        .copyWith(fontSize: size, fontWeight: weight, color: color);

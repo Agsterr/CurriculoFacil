@@ -8,6 +8,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'config/routes/app_router.dart';
 import 'core/services/ads/ad_service.dart';
+import 'core/services/premium/premium_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/storage_provider.dart';
 
@@ -32,7 +33,10 @@ Future<void> main() async {
       sharedPreferencesProvider.overrideWithValue(prefs),
     ]);
     // Já deixa o anúncio do download carregando em segundo plano.
-    unawaited(container.read(adServiceProvider).preload());
+    // Inicia a loja (compra única) e, se ainda não comprou, o anúncio.
+    if (!container.read(premiumProvider).isPremium) {
+      unawaited(container.read(adServiceProvider).preload());
+    }
 
     runApp(
       UncontrolledProviderScope(

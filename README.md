@@ -8,6 +8,7 @@ Aplicativo mobile profissional para **criar, editar e exportar currículos** dir
 
 - Criação guiada de currículo (dados pessoais, experiência, formação, idiomas, habilidades)
 - **6 estilos de currículo** (ATS, Moderno, Executivo, Criativo, Clássico, Minimalista) com miniaturas, cor e tamanho de texto ajustáveis
+- **Modo passo a passo** (`/guide`): uma pergunta por tela, letras e botões grandes, microfone, avanço automático nas escolhas e resumo escrito pelo app; feito para qualquer pessoa, inclusive idosos
 - **Análise ATS**: nota de 0 a 100 e dicas para o currículo passar por robôs/IA de seleção
 - Pré-visualização em tempo real com personalização de estilo
 - Exportação em **PDF** para compartilhar ou imprimir
@@ -25,6 +26,7 @@ O app é grátis e **criar o currículo não exige anúncio**. Ao tocar em *Baix
 anúncio **intersticial** (tela cheia, o que mais paga) abre na hora, sem pergunta, e o PDF sai ao fechá-lo.
 Se não houver anúncio disponível, o PDF é entregue mesmo assim.
 
+- **Remover anúncios:** compra única (produto `remove_ads` no Play Console, preço R$ 40,00 definido lá). Código em `lib/core/services/premium/`. Quem reinstala recupera a compra sozinho.
 - Código: `lib/core/services/ads/` (`AdService`, `runWithAd`).
 - Configure `ADMOB_INTERSTITIAL_ID` no `.env` e o ID do app em `android/app/src/main/AndroidManifest.xml`
   (hoje são os **IDs de teste** do Google: não rendem dinheiro). Em debug sempre usa teste.

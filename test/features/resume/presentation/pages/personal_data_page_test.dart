@@ -46,7 +46,7 @@ void main() {
 
     // Verifica se o botão existe com o novo texto
     expect(find.text('Salvar e Concluir'), findsOneWidget);
-    
+
     // Verifica se o ícone mudou
     expect(find.byIcon(Icons.check), findsOneWidget);
   });

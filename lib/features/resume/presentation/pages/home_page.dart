@@ -59,6 +59,16 @@ class HomePage extends ConsumerWidget {
                 total: sections.length,
                 nextStep: nextSection?.title,
               ),
+              if (!sections.every((s) => s.done)) ...[
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => context.push('/guide'),
+                  style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(60)),
+                  icon: const Icon(Icons.support_agent_rounded),
+                  label: const Text('Continuar passo a passo'),
+                ),
+              ],
               const SizedBox(height: 12),
               AtsScoreCard(
                 report: AtsAnalyzer.analyze(resume),

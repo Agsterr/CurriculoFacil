@@ -72,6 +72,9 @@ jobs:
             adb logcat -b crash -d > logcat-queda.txt
             adb shell screencap -p /sdcard/tela.png && adb pull /sdcard/tela.png tela.png
             adb shell pidof com.focodevsistemas.curriculofacil > pid.txt || echo "app não está rodando" > pid.txt
+            echo '=== PID ==='; cat pid.txt
+            echo '=== CRASH ==='; head -80 logcat-queda.txt
+            echo '=== FATAL/erros do app ==='; grep -E 'FATAL|AndroidRuntime|curriculofacil|flutter|DEBUG|libc' logcat-completo.txt | head -80
 
       - name: Guardar log e tela
         if: always()

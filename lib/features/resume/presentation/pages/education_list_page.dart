@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/app_ui.dart';
 import '../../../../shared/widgets/entry_card.dart';
 import 'education_form_page.dart';
@@ -50,6 +51,7 @@ class EducationListPage extends ConsumerWidget {
                 );
               },
             ),
+      bottomNavigationBar: const AdBanner(),
       floatingActionButton: educations.isEmpty
           ? null
           : FloatingActionButton.extended(

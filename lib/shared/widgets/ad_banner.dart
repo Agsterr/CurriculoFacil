@@ -4,7 +4,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../core/services/monetization_service.dart';
 
-/// Banner do AdMob. Some sozinho para usuários premium, fora do Android ou se o anúncio falhar.
+/// Banner adaptativo do AdMob (largura da tela). Some sozinho para usuários premium,
+/// fora do Android ou se o anúncio falhar.
 class AdBanner extends ConsumerStatefulWidget {
   const AdBanner({super.key});
 
@@ -15,14 +16,23 @@ class AdBanner extends ConsumerStatefulWidget {
 class _AdBannerState extends ConsumerState<AdBanner> {
   BannerAd? _ad;
   bool _loaded = false;
+  bool _requested = false;
 
   @override
-  void initState() {
-    super.initState();
-    if (!AdsConfig.supported) return;
-    _ad = BannerAd(
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_requested || !AdsConfig.supported) return;
+    _requested = true;
+    _load(MediaQuery.of(context).size.width.truncate());
+  }
+
+  Future<void> _load(int width) async {
+    final size =
+        await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+    if (!mounted || size == null) return;
+    final ad = BannerAd(
       adUnitId: AdsConfig.bannerId,
-      size: AdSize.banner,
+      size: size,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
@@ -33,7 +43,9 @@ class _AdBannerState extends ConsumerState<AdBanner> {
           if (mounted) setState(() => _ad = null);
         },
       ),
-    )..load();
+    );
+    setState(() => _ad = ad);
+    await ad.load();
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/services/monetization_service.dart';
 import '../../../../core/services/pdf/pdf_generator_service.dart';
 import '../../../../services/curriculo_service.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/app_ui.dart';
 import '../widgets/resume_customization_sheet.dart';
 
@@ -56,6 +57,7 @@ class ResumePreviewPage extends ConsumerWidget {
         loadingWidget: const Center(child: CircularProgressIndicator()),
         pdfFileName: 'curriculo.pdf',
       ),
+      bottomNavigationBar: const AdBanner(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCustomizationSheet(context),
         icon: const Icon(Icons.palette_outlined),

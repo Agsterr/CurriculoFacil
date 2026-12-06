@@ -3,6 +3,9 @@
 const Map<String, String> translationsEs = {
   'Revisão necessária': 'Requiere revisión',
   'Sem título': 'Sin título',
+  'Minimizar anúncio': 'Minimizar anuncio',
+  'Mostrar anúncio': 'Mostrar anuncio',
+  'Remover anúncios': 'Quitar anuncios',
   'Idioma': 'Idioma',
   'Automático (idioma do celular)': 'Automático (idioma del teléfono)',
   'Cancelar': 'Cancelar',
@@ -22,14 +25,11 @@ const Map<String, String> translationsEs = {
   'Digitação por Voz': 'Dictado por voz',
   'Permissão de microfone negada': 'Permiso de micrófono denegado',
   'Digitação por voz': 'Dictado por voz',
-  'Para usar a digitação por voz, precisamos acessar o microfone.':
-      'Para usar el dictado por voz, necesitamos acceder al micrófono.',
-  'Gostaria de usar o microfone para preencher este campo?':
-      '¿Quieres usar el micrófono para completar este campo?',
+  'Para usar a digitação por voz, precisamos acessar o microfone.': 'Para usar el dictado por voz, necesitamos acceder al micrófono.',
+  'Gostaria de usar o microfone para preencher este campo?': '¿Quieres usar el micrófono para completar este campo?',
   'Formação Acadêmica': 'Formación académica',
   'Nenhuma formação ainda': 'Aún no hay formación',
-  'Inclua ensino médio, técnico, graduação, pós ou cursos relevantes.':
-      'Incluye secundaria, cursos técnicos, grado, posgrado o cursos relevantes.',
+  'Inclua ensino médio, técnico, graduação, pós ou cursos relevantes.': 'Incluye secundaria, cursos técnicos, grado, posgrado o cursos relevantes.',
   'Adicionar Formação': 'Añadir formación',
   'Adicionar': 'Añadir',
   'Cursando': 'En curso',
@@ -38,8 +38,7 @@ const Map<String, String> translationsEs = {
   'Remover': 'Eliminar',
   'Experiência Profissional': 'Experiencia profesional',
   'Nenhuma experiência ainda': 'Aún no hay experiencia',
-  'Adicione empregos, estágios ou trabalhos voluntários, começando pelo mais recente.':
-      'Añade empleos, prácticas o trabajo voluntario, empezando por el más reciente.',
+  'Adicione empregos, estágios ou trabalhos voluntários, começando pelo mais recente.': 'Añade empleos, prácticas o trabajo voluntario, empezando por el más reciente.',
   'Adicionar Experiência': 'Añadir experiencia',
   'Remover experiência?': '¿Eliminar experiencia?',
   'Seu currículo': 'Tu currículum',
@@ -47,13 +46,11 @@ const Map<String, String> translationsEs = {
   'Não foi possível carregar': 'No se pudo cargar',
   'Novo currículo': 'Nuevo currículum',
   'Excluir currículo?': '¿Eliminar currículum?',
-  'O currículo e todos os seus dados serão removidos.':
-      'El currículum y todos sus datos serán eliminados.',
+  'O currículo e todos os seus dados serão removidos.': 'El currículum y todos sus datos serán eliminados.',
   'Meu currículo': 'Mi currículum',
   'Seu próximo emprego começa aqui': 'Tu próximo empleo empieza aquí',
   'Um currículo que\nabre portas': 'Un currículum que\nabre puertas',
-  'Monte em minutos, escolha entre 6 estilos e baixe em PDF pronto para as vagas.':
-      'Créalo en minutos, elige entre 6 estilos y descarga un PDF listo para las vacantes.',
+  'Monte em minutos, escolha entre 6 estilos e baixe em PDF pronto para as vagas.': 'Créalo en minutos, elige entre 6 estilos y descarga un PDF listo para las vacantes.',
   'Criar meu currículo': 'Crear mi currículum',
   'Estilos para todo tipo de vaga': 'Estilos para todo tipo de vacante',
   'Sem objetivo definido': 'Sin objetivo definido',
@@ -66,11 +63,9 @@ const Map<String, String> translationsEs = {
   'Erro ao anexar arquivo: {e}': 'Error al adjuntar el archivo: {e}',
   'Anexos e Arquivos': 'Adjuntos y archivos',
   'Foto de Perfil': 'Foto de perfil',
-  'Essa foto será usada no destaque do seu currículo (templates modernos).':
-      'Esta foto se usará en la parte destacada de tu currículum (plantillas modernas).',
+  'Essa foto será usada no destaque do seu currículo (templates modernos).': 'Esta foto se usará en la parte destacada de tu currículum (plantillas modernas).',
   'Currículo Antigo / Referência': 'Currículum anterior / Referencia',
-  'Anexe seu currículo antigo (PDF ou Imagem) para usar como referência ou extrair dados futuramente.':
-      'Adjunta tu currículum anterior (PDF o imagen) para usarlo como referencia o extraer datos más adelante.',
+  'Anexe seu currículo antigo (PDF ou Imagem) para usar como referência ou extrair dados futuramente.': 'Adjunta tu currículum anterior (PDF o imagen) para usarlo como referencia o extraer datos más adelante.',
   'Toque para anexar arquivo': 'Toca para adjuntar un archivo',
   'PDF, JPG ou PNG': 'PDF, JPG o PNG',
   'Documento PDF': 'Documento PDF',
@@ -82,25 +77,20 @@ const Map<String, String> translationsEs = {
   'Voltar': 'Volver',
   'Passo {n} de {total}': 'Paso {n} de {total}',
   'Sair': 'Salir',
-  'Escreva do jeito que você quer que apareça no currículo.':
-      'Escríbelo como quieres que aparezca en tu currículum.',
+  'Escreva do jeito que você quer que apareça no currículo.': 'Escríbelo como quieres que aparezca en tu currículum.',
   'Qual é o seu nome completo?': '¿Cuál es tu nombre completo?',
-  'Os robôs das empresas comparam isso com o nome da vaga.':
-      'Los robots de las empresas lo comparan con el nombre de la vacante.',
+  'Os robôs das empresas comparam isso com o nome da vaga.': 'Los robots de las empresas lo comparan con el nombre de la vacante.',
   'Que tipo de trabalho você procura?': '¿Qué tipo de trabajo buscas?',
   'É por aqui que as empresas vão te chamar.': 'Por aquí te contactarán las empresas.',
   'Como as empresas falam com você?': '¿Cómo te contactan las empresas?',
-  'Só a cidade. Não precisa escrever o endereço da sua casa.':
-      'Solo la ciudad. No hace falta escribir la dirección de tu casa.',
+  'Só a cidade. Não precisa escrever o endereço da sua casa.': 'Solo la ciudad. No hace falta escribir la dirección de tu casa.',
   'Em qual cidade você mora?': '¿En qué ciudad vives?',
-  'Pode ser carteira assinada, bico, estágio ou trabalho voluntário.':
-      'Puede ser un empleo formal, trabajos ocasionales, prácticas o voluntariado.',
+  'Pode ser carteira assinada, bico, estágio ou trabalho voluntário.': 'Puede ser un empleo formal, trabajos ocasionales, prácticas o voluntariado.',
   'Você já trabalhou antes?': '¿Has trabajado antes?',
   'Você já adicionou {n} trabalho.': 'Ya añadiste {n} trabajo.',
   'Você já adicionou {n} trabalhos.': 'Ya añadiste {n} trabajos.',
   'Quer adicionar outro trabalho?': '¿Quieres añadir otro trabajo?',
-  'Inglês, espanhol... Isso é um ponto a mais no currículo.':
-      'Inglés, portugués... Es un punto a favor en tu currículum.',
+  'Inglês, espanhol... Isso é um ponto a mais no currículo.': 'Inglés, portugués... Es un punto a favor en tu currículum.',
   'Você fala outro idioma?': '¿Hablas otro idioma?',
   'Idioma adicionado.': 'Idioma añadido.',
   'Quer adicionar mais um idioma?': '¿Quieres añadir otro idioma?',
@@ -108,39 +98,30 @@ const Map<String, String> translationsEs = {
   'Ou toque em uma sugestão:': 'O toca una sugerencia:',
   'Vamos montar seu currículo juntos!': '¡Vamos a crear tu currículum juntos!',
   'Vamos começar': 'Empecemos',
-  'Comece pelo trabalho mais recente. Pode adicionar outros depois.':
-      'Empieza por el trabajo más reciente. Puedes añadir otros después.',
+  'Comece pelo trabalho mais recente. Pode adicionar outros depois.': 'Empieza por el trabajo más reciente. Puedes añadir otros después.',
   'Conte sobre esse trabalho': 'Cuéntanos sobre este trabajo',
   'Salvar trabalho': 'Guardar trabajo',
   'Trabalho aqui até hoje': 'Sigo trabajando aquí',
-  'Ex.: Atendia clientes no balcão\nOrganizava o estoque':
-      'Ej.: Atendía a clientes en el mostrador\nOrganizaba el inventario',
-  'Mesmo que seja o ensino médio, coloque. As empresas pedem.':
-      'Aunque sea solo la secundaria, inclúyela. Las empresas lo piden.',
+  'Ex.: Atendia clientes no balcão\nOrganizava o estoque': 'Ej.: Atendía a clientes en el mostrador\nOrganizaba el inventario',
+  'Mesmo que seja o ensino médio, coloque. As empresas pedem.': 'Aunque sea solo la secundaria, inclúyela. Las empresas lo piden.',
   'Até onde você estudou?': '¿Hasta dónde estudiaste?',
   'Ainda estou estudando': 'Sigo estudiando',
-  'Toque nas que combinam com você. Toque de novo para tirar.':
-      'Toca las que van contigo. Toca de nuevo para quitarla.',
+  'Toque nas que combinam com você. Toque de novo para tirar.': 'Toca las que van contigo. Toca de nuevo para quitarla.',
   'O que você sabe fazer bem?': '¿Qué sabes hacer bien?',
   'Outra habilidade': 'Otra habilidad',
-  'Primeiro escolha o idioma. Depois toque no seu nível.':
-      'Primero elige el idioma. Luego toca tu nivel.',
+  'Primeiro escolha o idioma. Depois toque no seu nível.': 'Primero elige el idioma. Luego toca tu nivel.',
   'Qual idioma você fala?': '¿Qué idioma hablas?',
   'Cancelar e continuar': 'Cancelar y continuar',
-  'É um parágrafo curto sobre você. O botão abaixo escreve um para você.':
-      'Es un párrafo corto sobre ti. El botón de abajo escribe uno por ti.',
+  'É um parágrafo curto sobre você. O botão abaixo escreve um para você.': 'Es un párrafo corto sobre ti. El botón de abajo escribe uno por ti.',
   'Quer um resumo sobre você?': '¿Quieres un resumen sobre ti?',
   'Escrever para mim': 'Escríbelo por mí',
   'Você pode mudar o texto como quiser.': 'Puedes cambiar el texto como quieras.',
-  'Deslize para o lado e toque no modelo que você mais gostou.':
-      'Desliza hacia el lado y toca el modelo que más te guste.',
+  'Deslize para o lado e toque no modelo que você mais gostou.': 'Desliza hacia el lado y toca el modelo que más te guste.',
   'Escolha o modelo do currículo': 'Elige el modelo de tu currículum',
   'Ver meu currículo': 'Ver mi currículum',
-  'Marcado com ATS = fácil de ser lido pelos sistemas das empresas.':
-      'Marcado con ATS = fácil de leer por los sistemas de las empresas.',
+  'Marcado com ATS = fácil de ser lido pelos sistemas das empresas.': 'Marcado con ATS = fácil de leer por los sistemas de las empresas.',
   'Parabéns! Seu currículo está pronto.': '¡Felicidades! Tu currículum está listo.',
-  'Toque em "Ver e baixar" para conferir e salvar o PDF. Um anúncio rápido abre antes do download.':
-      'Toca "Ver y descargar" para revisar y guardar el PDF. Un anuncio breve se abre antes de la descarga.',
+  'Toque em "Ver e baixar" para conferir e salvar o PDF. Um anúncio rápido abre antes do download.': 'Toca "Ver y descargar" para revisar y guardar el PDF. Un anuncio breve se abre antes de la descarga.',
   'Ver e baixar': 'Ver y descargar',
   'Revisar ou mudar': 'Revisar o cambiar',
   'Escreva seu nome e sobrenome para continuar.': 'Escribe tu nombre y apellido para continuar.',
@@ -150,12 +131,10 @@ const Map<String, String> translationsEs = {
   'Escreva o nome da sua cidade.': 'Escribe el nombre de tu ciudad.',
   'Escreva o nome da empresa.': 'Escribe el nombre de la empresa.',
   'Escreva qual era o seu cargo ou função.': 'Escribe cuál era tu cargo o función.',
-  'A data de saída não pode ser antes da data de entrada.':
-      'La fecha de salida no puede ser anterior a la de entrada.',
+  'A data de saída não pode ser antes da data de entrada.': 'La fecha de salida no puede ser anterior a la de entrada.',
   'Toque na sua escolaridade.': 'Toca tu nivel de estudios.',
   'Escreva o nome da escola ou faculdade.': 'Escribe el nombre de la escuela o universidad.',
-  'O ano de término não pode ser antes do início.':
-      'El año de finalización no puede ser anterior al de inicio.',
+  'O ano de término não pode ser antes do início.': 'El año de finalización no puede ser anterior al de inicio.',
   'Toque no idioma ou escreva qual é.': 'Toca el idioma o escribe cuál es.',
   'Sim, já trabalhei': 'Sí, ya he trabajado',
   'Ainda não': 'Todavía no',
@@ -166,12 +145,9 @@ const Map<String, String> translationsEs = {
   'Sim': 'Sí',
   'Não, continuar': 'No, continuar',
   'Eu faço uma pergunta de cada vez.': 'Hago una pregunta a la vez.',
-  'Você responde e toca no botão grande para continuar.':
-      'Tú respondes y tocas el botón grande para continuar.',
-  'Não gosta de digitar? Toque no microfone e fale.':
-      '¿No te gusta escribir? Toca el micrófono y habla.',
-  'Tudo é salvo sozinho. Pode parar e voltar depois.':
-      'Todo se guarda solo. Puedes parar y volver después.',
+  'Você responde e toca no botão grande para continuar.': 'Tú respondes y tocas el botón grande para continuar.',
+  'Não gosta de digitar? Toque no microfone e fale.': '¿No te gusta escribir? Toca el micrófono y habla.',
+  'Tudo é salvo sozinho. Pode parar e voltar depois.': 'Todo se guarda solo. Puedes parar y volver después.',
   'Quando você começou?': '¿Cuándo empezaste?',
   'Quando você saiu?': '¿Cuándo saliste?',
   'Ano que começou': 'Año en que empezaste',
@@ -191,14 +167,12 @@ const Map<String, String> translationsEs = {
   'Qual idioma?': '¿Qué idioma?',
   'Seu resumo': 'Tu resumen',
   'Erro ao processar arquivo: {e}': 'Error al procesar el archivo: {e}',
-  'Dados importados com sucesso! Revise os detalhes.':
-      '¡Datos importados con éxito! Revisa los detalles.',
+  'Dados importados com sucesso! Revise os detalhes.': '¡Datos importados con éxito! Revisa los detalles.',
   'Importar Currículo': 'Importar currículum',
   'Lendo seu documento...': 'Leyendo tu documento...',
   'Isso pode levar alguns segundos.': 'Esto puede tardar unos segundos.',
   'Aproveite seu currículo antigo': 'Aprovecha tu currículum anterior',
-  'Tire uma foto ou anexe um PDF e nós preenchemos os campos automaticamente para você revisar.':
-      'Toma una foto o adjunta un PDF y rellenamos los campos automáticamente para que los revises.',
+  'Tire uma foto ou anexe um PDF e nós preenchemos os campos automaticamente para você revisar.': 'Toma una foto o adjunta un PDF y rellenamos los campos automáticamente para que los revises.',
   'Tirar foto': 'Tomar foto',
   'Fotografe o currículo impresso': 'Fotografía el currículum impreso',
   'Anexar arquivo': 'Adjuntar archivo',
@@ -207,8 +181,7 @@ const Map<String, String> translationsEs = {
   'Nome Completo': 'Nombre completo',
   'Telefone': 'Teléfono',
   'Experiências detectadas': 'Experiencias detectadas',
-  '{n} item(s) encontrado(s). Será necessário detalhar datas e descrições.':
-      '{n} elemento(s) encontrado(s). Será necesario detallar fechas y descripciones.',
+  '{n} item(s) encontrado(s). Será necessário detalhar datas e descrições.': '{n} elemento(s) encontrado(s). Será necesario detallar fechas y descripciones.',
   'Formação detectada': 'Formación detectada',
   '{n} item(s) encontrado(s).': '{n} elemento(s) encontrado(s).',
   'Confirmar e Editar': 'Confirmar y editar',
@@ -255,8 +228,7 @@ const Map<String, String> translationsEs = {
   'Informe nome e sobrenome': 'Indica nombre y apellido',
   'Cargo ou área de atuação': 'Cargo o área de trabajo',
   'Ex: Desenvolvedora Mobile': 'Ej.: Desarrolladora móvil',
-  'Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).':
-      'Aparece debajo de tu nombre y ayuda a los robots de selección (ATS).',
+  'Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).': 'Aparece debajo de tu nombre y ayuda a los robots de selección (ATS).',
   'Contato': 'Contacto',
   'E-mail *': 'Correo electrónico *',
   'Informe seu e-mail': 'Indica tu correo electrónico',
@@ -279,8 +251,7 @@ const Map<String, String> translationsEs = {
   'Revise os campos destacados.': 'Revisa los campos resaltados.',
   'Salvar e Concluir': 'Guardar y terminar',
   'Editor': 'Editor',
-  'Volte para a lista e escolha ou crie um currículo.':
-      'Vuelve a la lista y elige o crea un currículum.',
+  'Volte para a lista e escolha ou crie um currículo.': 'Vuelve a la lista y elige o crea un currículum.',
   'Meus Currículos': 'Mis currículums',
   'Novo Currículo': 'Nuevo currículum',
   'Renomear': 'Renombrar',
@@ -308,25 +279,21 @@ const Map<String, String> translationsEs = {
   'Salvar': 'Guardar',
   'Olá, {name}!': '¡Hola, {name}!',
   'Vamos montar seu currículo': 'Vamos a crear tu currículum',
-  'Tudo preenchido! Seu currículo está pronto para exportar.':
-      '¡Todo completo! Tu currículum está listo para exportar.',
+  'Tudo preenchido! Seu currículo está pronto para exportar.': '¡Todo completo! Tu currículum está listo para exportar.',
   'Próximo passo: {step}': 'Siguiente paso: {step}',
   '{done} de {total} seções concluídas': '{done} de {total} secciones completadas',
   'Já tem um currículo?': '¿Ya tienes un currículum?',
-  'Importe uma foto ou PDF e preencha automaticamente.':
-      'Importa una foto o PDF y completa automáticamente.',
+  'Importe uma foto ou PDF e preencha automaticamente.': 'Importa una foto o PDF y completa automáticamente.',
   'Não foi possível gerar o PDF. Tente de novo.': 'No se pudo generar el PDF. Inténtalo de nuevo.',
   'Pré-visualização': 'Vista previa',
   'Nada para visualizar': 'Nada que mostrar',
-  'Nenhum currículo selecionado para visualização.':
-      'Ningún currículum seleccionado para la vista previa.',
+  'Nenhum currículo selecionado para visualização.': 'Ningún currículum seleccionado para la vista previa.',
   'Personalizar': 'Personalizar',
   'Preparando...': 'Preparando...',
   'Baixar PDF': 'Descargar PDF',
   'Imprimir': 'Imprimir',
   'Sem anúncios. Obrigado por apoiar o app!': 'Sin anuncios. ¡Gracias por apoyar la app!',
-  'Um anúncio abre antes do download. Remover por {price} (uma vez só)':
-      'Se abre un anuncio antes de la descarga. Quitar por {price} (pago único)',
+  'Um anúncio abre antes do download. Remover por {price} (uma vez só)': 'Se abre un anuncio antes de la descarga. Quitar por {price} (pago único)',
   'Nota ATS {n}. Ver dicas': 'Nota ATS {n}. Ver consejos',
   'ATS': 'ATS',
   'Adicionar habilidade': 'Añadir habilidad',
@@ -334,12 +301,9 @@ const Map<String, String> translationsEs = {
   'Ex: Flutter, Excel, Liderança': 'Ej.: Flutter, Excel, Liderazgo',
   'Sugestões': 'Sugerencias',
   'Nenhuma habilidade ainda': 'Aún no hay habilidades',
-  'Digite acima ou toque em uma sugestão para adicionar.':
-      'Escribe arriba o toca una sugerencia para añadir.',
-  'Selecione a data de término ou marque "Trabalho aqui atualmente"':
-      'Selecciona la fecha de fin o marca "Trabajo aquí actualmente"',
-  'A data de início não pode ser posterior à data de término':
-      'La fecha de inicio no puede ser posterior a la de fin',
+  'Digite acima ou toque em uma sugestão para adicionar.': 'Escribe arriba o toca una sugerencia para añadir.',
+  'Selecione a data de término ou marque "Trabalho aqui atualmente"': 'Selecciona la fecha de fin o marca "Trabajo aquí actualmente"',
+  'A data de início não pode ser posterior à data de término': 'La fecha de inicio no puede ser posterior a la de fin',
   'Editar Experiência': 'Editar experiencia',
   'Nova Experiência': 'Nueva experiencia',
   'Cargo e empresa': 'Cargo y empresa',
@@ -354,36 +318,29 @@ const Map<String, String> translationsEs = {
   'Principais responsabilidades e resultados': 'Principales responsabilidades y resultados',
   'Descreva suas atividades': 'Describe tus actividades',
   'Nota ATS: {label}': 'Nota ATS: {label}',
-  'Seu currículo está pronto para os robôs de seleção.':
-      'Tu currículum está listo para los robots de selección.',
+  'Seu currículo está pronto para os robôs de seleção.': 'Tu currículum está listo para los robots de selección.',
   '1 dica para melhorar. Toque para ver.': '1 consejo para mejorar. Toca para ver.',
   '{n} dicas para melhorar. Toque para ver.': '{n} consejos para mejorar. Toca para ver.',
   'Análise ATS': 'Análisis ATS',
-  'ATS são os sistemas e IAs que as empresas usam para ler e ranquear currículos antes de uma pessoa ver. Estas dicas ajudam o seu a passar.':
-      'Los ATS son los sistemas e IA que usan las empresas para leer y clasificar currículums antes de que los vea una persona. Estos consejos ayudan al tuyo a pasar.',
+  'ATS são os sistemas e IAs que as empresas usam para ler e ranquear currículos antes de uma pessoa ver. Estas dicas ajudam o seu a passar.': 'Los ATS son los sistemas e IA que usan las empresas para leer y clasificar currículums antes de que los vea una persona. Estos consejos ayudan al tuyo a pasar.',
   'Acesso à Câmera': 'Acceso a la cámara',
   'Usar Câmera': 'Usar cámara',
   'Permissão de câmera negada': 'Permiso de cámara denegado',
   'Ajustar Foto': 'Ajustar foto',
   'Galeria': 'Galería',
   'Câmera': 'Cámara',
-  'Para tirar uma foto para seu currículo, precisamos acessar a câmera. Ative nas configurações.':
-      'Para tomar una foto para tu currículum, necesitamos acceder a la cámara. Actívalo en los ajustes.',
-  'Podemos usar sua câmera para tirar uma foto para o perfil?':
-      '¿Podemos usar tu cámara para tomar una foto de perfil?',
+  'Para tirar uma foto para seu currículo, precisamos acessar a câmera. Ative nas configurações.': 'Para tomar una foto para tu currículum, necesitamos acceder a la cámara. Actívalo en los ajustes.',
+  'Podemos usar sua câmera para tirar uma foto para o perfil?': '¿Podemos usar tu cámara para tomar una foto de perfil?',
   'Erro ao selecionar imagem: {e}': 'Error al seleccionar la imagen: {e}',
   'Erro no crop: {e}': 'Error al recortar: {e}',
   'Você está sem anúncios': 'Estás sin anuncios',
   'Currículo sem anúncios': 'Currículum sin anuncios',
   'Fechar': 'Cerrar',
-  'Remover anúncios': 'Quitar anuncios',
   'Remover anúncios por {price}': 'Quitar anuncios por {price}',
   'Já comprei. Restaurar compra': 'Ya compré. Restaurar compra',
-  'Baixe e imprima seus currículos direto, sem anúncio':
-      'Descarga e imprime tus currículums directamente, sin anuncios',
+  'Baixe e imprima seus currículos direto, sem anúncio': 'Descarga e imprime tus currículums directamente, sin anuncios',
   'Pague uma vez só. Sem mensalidade': 'Paga una sola vez. Sin mensualidad',
-  'Vale para sempre, mesmo se trocar de celular':
-      'Vale para siempre, incluso si cambias de teléfono',
+  'Vale para sempre, mesmo se trocar de celular': 'Vale para siempre, incluso si cambias de teléfono',
   'Estilo {name}': 'Estilo {name}',
   ', compatível com ATS': ', compatible con ATS',
   'Personalizar Currículo': 'Personalizar currículum',
@@ -397,13 +354,11 @@ const Map<String, String> translationsEs = {
   'Caixa': 'Caja',
   'Idioma do currículo (PDF)': 'Idioma del currículum (PDF)',
   'Tamanho do texto': 'Tamaño del texto',
-  'Diminua para caber em uma página; aumente para facilitar a leitura.':
-      'Reduce para que quepa en una página; aumenta para leer mejor.',
+  'Diminua para caber em uma página; aumente para facilitar a leitura.': 'Reduce para que quepa en una página; aumenta para leer mejor.',
   'Opções de Visualização': 'Opciones de visualización',
   'Exibir Foto': 'Mostrar foto',
   'Destacar Itens Não Confirmados': 'Resaltar elementos sin confirmar',
-  'Marca em amarelo campos que precisam de revisão':
-      'Marca en amarillo los campos que necesitan revisión',
+  'Marca em amarelo campos que precisam de revisão': 'Marca en amarillo los campos que necesitan revisión',
   'Restaurar Padrão': 'Restaurar valores',
   'Excelente': 'Excelente',
   'Bom': 'Bueno',
@@ -411,60 +366,43 @@ const Map<String, String> translationsEs = {
   'Precisa de ajustes': 'Necesita ajustes',
   'Nome, e-mail e telefone': 'Nombre, correo y teléfono',
   'Contato completo.': 'Contacto completo.',
-  'Preencha nome, e-mail e telefone: sem eles o robô não consegue te achar.':
-      'Completa nombre, correo y teléfono: sin ellos el robot no puede encontrarte.',
+  'Preencha nome, e-mail e telefone: sem eles o robô não consegue te achar.': 'Completa nombre, correo y teléfono: sin ellos el robot no puede encontrarte.',
   'Cargo abaixo do nome': 'Cargo debajo del nombre',
   'Cargo informado.': 'Cargo indicado.',
-  'Informe o cargo que você busca (ex.: "Auxiliar Administrativo"). Os robôs comparam com o título da vaga.':
-      'Indica el cargo que buscas (ej.: "Auxiliar Administrativo"). Los robots lo comparan con el título de la vacante.',
+  'Informe o cargo que você busca (ex.: "Auxiliar Administrativo"). Os robôs comparam com o título da vaga.': 'Indica el cargo que buscas (ej.: "Auxiliar Administrativo"). Los robots lo comparan con el título de la vacante.',
   'Resumo profissional': 'Resumen profesional',
-  'Escreva 2 ou 3 frases sobre você, com suas principais áreas e anos de experiência.':
-      'Escribe 2 o 3 frases sobre ti, con tus áreas principales y años de experiencia.',
-  'Resumo curto: acrescente áreas de atuação e conquistas (mínimo ~120 letras).':
-      'Resumen corto: añade áreas de trabajo y logros (mínimo ~120 caracteres).',
+  'Escreva 2 ou 3 frases sobre você, com suas principais áreas e anos de experiência.': 'Escribe 2 o 3 frases sobre ti, con tus áreas principales y años de experiencia.',
+  'Resumo curto: acrescente áreas de atuação e conquistas (mínimo ~120 letras).': 'Resumen corto: añade áreas de trabajo y logros (mínimo ~120 caracteres).',
   'Resumo longo: deixe em até 4 frases.': 'Resumen largo: déjalo en un máximo de 4 frases.',
   'Resumo com bom tamanho.': 'Resumen con buen tamaño.',
   'Experiência profissional': 'Experiencia profesional',
-  'Adicione empregos, estágios ou trabalhos voluntários.':
-      'Añade empleos, prácticas o trabajo voluntario.',
+  'Adicione empregos, estágios ou trabalhos voluntários.': 'Añade empleos, prácticas o trabajo voluntario.',
   'Experiências detalhadas': 'Experiencias detalladas',
   'Todas as experiências têm descrição.': 'Todas las experiencias tienen descripción.',
-  'Descreva o que você fazia em cada cargo, com verbos de ação (liderei, criei, reduzi).':
-      'Describe lo que hacías en cada cargo, con verbos de acción (lideré, creé, reduje).',
+  'Descreva o que você fazia em cada cargo, com verbos de ação (liderei, criei, reduzi).': 'Describe lo que hacías en cada cargo, con verbos de acción (lideré, creé, reduje).',
   'Resultados com números': 'Resultados con números',
   'Há resultados mensuráveis.': 'Hay resultados medibles.',
-  'Use números: "aumentei as vendas em 20%", "atendi 50 clientes por dia".':
-      'Usa números: "aumenté las ventas un 20%", "atendí a 50 clientes al día".',
+  'Use números: "aumentei as vendas em 20%", "atendi 50 clientes por dia".': 'Usa números: "aumenté las ventas un 20%", "atendí a 50 clientes al día".',
   'Palavras-chave (habilidades)': 'Palabras clave (habilidades)',
   '{n} habilidades listadas.': '{n} habilidades listadas.',
-  'Liste pelo menos 5 habilidades usando as palavras que aparecem na vaga.':
-      'Enumera al menos 5 habilidades usando las palabras que aparecen en la vacante.',
+  'Liste pelo menos 5 habilidades usando as palavras que aparecem na vaga.': 'Enumera al menos 5 habilidades usando las palabras que aparecen en la vacante.',
   'Formação informada.': 'Formación indicada.',
-  'Informe sua escolaridade, mesmo que seja o ensino médio.':
-      'Indica tu nivel de estudios, aunque sea solo la secundaria.',
+  'Informe sua escolaridade, mesmo que seja o ensino médio.': 'Indica tu nivel de estudios, aunque sea solo la secundaria.',
   'Layout lido por robôs': 'Diseño legible por robots',
-  'O estilo "{name}" usa colunas e enfeites que alguns ATS leem fora de ordem. Para vagas online, prefira "ATS", "Clássico" ou "Minimalista".':
-      'El estilo "{name}" usa columnas y adornos que algunos ATS leen en desorden. Para vacantes en línea, prefiere "ATS", "Clásico" o "Minimalista".',
-  'Robôs ignoram foto e alguns recrutadores preferem sem. Desligue a foto em Personalizar para vagas online.':
-      'Los robots ignoran la foto y algunos reclutadores la prefieren sin ella. Desactiva la foto en Personalizar para vacantes en línea.',
+  'O estilo "{name}" usa colunas e enfeites que alguns ATS leem fora de ordem. Para vagas online, prefira "ATS", "Clássico" ou "Minimalista".': 'El estilo "{name}" usa columnas y adornos que algunos ATS leen en desorden. Para vacantes en línea, prefiere "ATS", "Clásico" o "Minimalista".',
+  'Robôs ignoram foto e alguns recrutadores preferem sem. Desligue a foto em Personalizar para vagas online.': 'Los robots ignoran la foto y algunos reclutadores la prefieren sin ella. Desactiva la foto en Personalizar para vacantes en línea.',
   'Layout simples, em ordem de leitura.': 'Diseño simple, en orden de lectura.',
   'Moderno': 'Moderno',
   'Executivo': 'Ejecutivo',
   'Criativo': 'Creativo',
   'Clássico': 'Clásico',
   'Minimalista': 'Minimalista',
-  'Uma coluna, sem fotos nem enfeites. Feito para ser lido por robôs de seleção e por IA.':
-      'Una columna, sin fotos ni adornos. Hecho para ser leído por robots de selección e IA.',
-  'Barra lateral colorida com foto, contato e habilidades.':
-      'Barra lateral de color con foto, contacto y habilidades.',
-  'Cabeçalho em destaque e seções limpas. Passa seriedade.':
-      'Encabezado destacado y secciones limpias. Transmite seriedad.',
-  'Linha do tempo, cores vivas e foto redonda. Para se destacar.':
-      'Línea de tiempo, colores vivos y foto redonda. Para destacar.',
-  'Letra com serifa e layout tradicional em uma coluna.':
-      'Letra con serifas y diseño tradicional en una columna.',
-  'Muito espaço em branco e datas na lateral. Elegante e leve.':
-      'Mucho espacio en blanco y fechas al lado. Elegante y ligero.',
+  'Uma coluna, sem fotos nem enfeites. Feito para ser lido por robôs de seleção e por IA.': 'Una columna, sin fotos ni adornos. Hecho para ser leído por robots de selección e IA.',
+  'Barra lateral colorida com foto, contato e habilidades.': 'Barra lateral de color con foto, contacto y habilidades.',
+  'Cabeçalho em destaque e seções limpas. Passa seriedade.': 'Encabezado destacado y secciones limpias. Transmite seriedad.',
+  'Linha do tempo, cores vivas e foto redonda. Para se destacar.': 'Línea de tiempo, colores vivos y foto redonda. Para destacar.',
+  'Letra com serifa e layout tradicional em uma coluna.': 'Letra con serifas y diseño tradicional en una columna.',
+  'Muito espaço em branco e datas na lateral. Elegante e leve.': 'Mucho espacio en blanco y fechas al lado. Elegante y ligero.',
   'Comunicação': 'Comunicación',
   'Trabalho em equipe': 'Trabajo en equipo',
   'Liderança': 'Liderazgo',
@@ -505,14 +443,11 @@ const Map<String, String> translationsEs = {
   'Outubro': 'Octubre',
   'Novembro': 'Noviembre',
   'Dezembro': 'Diciembre',
-  'A loja não está disponível agora. Tente de novo em instantes.':
-      'La tienda no está disponible ahora. Inténtalo de nuevo en unos instantes.',
-  'Não foi possível iniciar a compra. Tente de novo.':
-      'No se pudo iniciar la compra. Inténtalo de nuevo.',
+  'A loja não está disponível agora. Tente de novo em instantes.': 'La tienda no está disponible ahora. Inténtalo de nuevo en unos instantes.',
+  'Não foi possível iniciar a compra. Tente de novo.': 'No se pudo iniciar la compra. Inténtalo de nuevo.',
   'Não foi possível restaurar.': 'No se pudo restaurar.',
   'Nenhuma compra encontrada nesta conta.': 'No se encontró ninguna compra en esta cuenta.',
-  'Pronto! Os anúncios foram removidos. Obrigado!':
-      '¡Listo! Los anuncios fueron eliminados. ¡Gracias!',
+  'Pronto! Os anúncios foram removidos. Obrigado!': '¡Listo! Los anuncios fueron eliminados. ¡Gracias!',
   'A compra não foi concluída.': 'La compra no se completó.',
   'Profissional': 'Profesional',
   '{area} com {n} ano de experiência.': '{area} con {n} año de experiencia.',
@@ -521,8 +456,7 @@ const Map<String, String> translationsEs = {
   '{area} em busca da primeira oportunidade.': '{area} en busca de la primera oportunidad.',
   'Habilidades em {list}.': 'Habilidades en {list}.',
   'e': 'y',
-  'Pessoa responsável, dedicada e com vontade de aprender, pronta para contribuir com os resultados da empresa.':
-      'Persona responsable, dedicada y con ganas de aprender, lista para contribuir a los resultados de la empresa.',
+  'Pessoa responsável, dedicada e com vontade de aprender, pronta para contribuir com os resultados da empresa.': 'Persona responsable, dedicada y con ganas de aprender, lista para contribuir a los resultados de la empresa.',
   'RESUMO PROFISSIONAL': 'RESUMEN PROFESIONAL',
   'EXPERIÊNCIA PROFISSIONAL': 'EXPERIENCIA PROFESIONAL',
   'FORMAÇÃO ACADÊMICA': 'FORMACIÓN ACADÉMICA',

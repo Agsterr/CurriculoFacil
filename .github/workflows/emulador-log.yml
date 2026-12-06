@@ -1,0 +1,85 @@
+name: Emulador (log de queda)
+
+# Diagnóstico: builda o app da main como a Play (release, com redução de código), abre num emulador Android
+# e guarda o logcat. Roda ao mexer neste arquivo num branch ccr-*; o resultado fica em Artifacts.
+on:
+  push:
+    branches: ["ccr-*"]
+    paths: [".github/workflows/emulador-log.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+
+      - name: Chave descartável (só para este teste)
+        run: |
+          keytool -genkeypair -v -keystore android/app/upload-keystore.jks -alias teste -keyalg RSA -keysize 2048 \
+            -validity 10 -storepass teste123 -keypass teste123 -dname "CN=teste"
+          printf 'storePassword=teste123\nkeyPassword=teste123\nkeyAlias=teste\nstoreFile=upload-keystore.jks\n' > android/key.properties
+
+      - name: Build APK release (igual à Play)
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER: ${{ secrets.ADMOB_BANNER }}
+          ADMOB_INTERSTITIAL: ${{ secrets.ADMOB_INTERSTITIAL }}
+        run: |
+          set -euo pipefail
+          DEFINES=()
+          add() { [ -n "$2" ] && DEFINES+=(--dart-define="$1=$2") || true; }
+          add ADMOB_BANNER "$ADMOB_BANNER"
+          add ADMOB_INTERSTITIAL "$ADMOB_INTERSTITIAL"
+          [ -n "$ADMOB_APP_ID" ] && export ORG_GRADLE_PROJECT_admobAppId="$ADMOB_APP_ID" || true
+          flutter pub get
+          flutter build apk --release "${DEFINES[@]}"
+
+      - name: Ativa KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Abre no emulador e coleta o log
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r build/app/outputs/flutter-apk/app-release.apk
+            adb logcat -c
+            adb shell monkey -p com.focodevsistemas.curriculofacil -c android.intent.category.LAUNCHER 1
+            sleep 25
+            adb logcat -d > logcat-completo.txt
+            adb logcat -b crash -d > logcat-queda.txt
+            adb shell screencap -p /sdcard/tela.png && adb pull /sdcard/tela.png tela.png
+            adb shell pidof com.focodevsistemas.curriculofacil > pid.txt || echo "app não está rodando" > pid.txt
+
+      - name: Guardar log e tela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulador-log
+          path: |
+            logcat-completo.txt
+            logcat-queda.txt
+            tela.png
+            pid.txt

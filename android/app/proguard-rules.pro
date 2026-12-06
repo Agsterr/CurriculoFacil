@@ -45,3 +45,11 @@
 -keep class com.google.firebase.components.** { *; }
 -keep class com.google.android.odml.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# 2ª queda na abertura: o R8 removia o WorkDatabase_Impl (Room) usado pelo WorkManager das bibliotecas.
+# Várias bibliotecas (ML Kit, WorkManager, anúncios) usam reflexão; em vez de caçar uma a uma, não encolhe as delas.
+-keep class androidx.** { *; }
+-keep class com.google.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-dontwarn androidx.**
+-dontwarn com.google.**

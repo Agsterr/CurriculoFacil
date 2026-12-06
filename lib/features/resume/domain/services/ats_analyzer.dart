@@ -1,3 +1,4 @@
+import '../../../../core/l10n/tr.dart';
 import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../models/curriculo_model.dart';
 
@@ -13,15 +14,18 @@ class AtsCheck {
 class AtsReport {
   final int score;
   final List<AtsCheck> checks;
-  const AtsReport(this.score, this.checks);
+  final AppLang lang;
+  const AtsReport(this.score, this.checks, [this.lang = AppLang.pt]);
 
-  String get label => score >= 85
-      ? 'Excelente'
-      : score >= 65
-          ? 'Bom'
-          : score >= 40
-              ? 'Pode melhorar'
-              : 'Precisa de ajustes';
+  String get label => trLang(
+      lang,
+      score >= 85
+          ? 'Excelente'
+          : score >= 65
+              ? 'Bom'
+              : score >= 40
+                  ? 'Pode melhorar'
+                  : 'Precisa de ajustes');
 
   List<AtsCheck> get pending => checks.where((c) => c.status != AtsStatus.ok).toList();
 }
@@ -29,7 +33,7 @@ class AtsReport {
 /// Avalia o currículo como um robô de seleção (ATS) faria: contato legível,
 /// resumo, experiências com resultados, palavras-chave e layout simples.
 class AtsAnalyzer {
-  static AtsReport analyze(Resume r) {
+  static AtsReport analyze(Resume r, {AppLang lang = AppLang.pt}) {
     final p = r.personalData;
     final objective = p.professionalObjective.trim().isNotEmpty
         ? p.professionalObjective.trim()
@@ -37,8 +41,8 @@ class AtsAnalyzer {
     final checks = <AtsCheck>[];
     var points = 0.0;
 
-    void add(AtsStatus s, double weight, String title, String tip) {
-      checks.add(AtsCheck(s, title, tip));
+    void add(AtsStatus s, double weight, String title, String tip, [Map<String, Object?>? args]) {
+      checks.add(AtsCheck(s, trLang(lang, title), trLang(lang, tip, args)));
       points += switch (s) {
         AtsStatus.ok => weight,
         AtsStatus.warning => weight * 0.5,
@@ -127,8 +131,9 @@ class AtsAnalyzer {
       15,
       'Palavras-chave (habilidades)',
       skills >= 5
-          ? '$skills habilidades listadas.'
+          ? '{n} habilidades listadas.'
           : 'Liste pelo menos 5 habilidades usando as palavras que aparecem na vaga.',
+      {'n': skills},
     );
 
     // Formação (5)
@@ -154,12 +159,13 @@ class AtsAnalyzer {
       10,
       'Layout lido por robôs',
       !info.atsFriendly
-          ? 'O estilo "${info.name}" usa colunas e enfeites que alguns ATS leem fora de ordem. Para vagas online, prefira "ATS", "Clássico" ou "Minimalista".'
+          ? 'O estilo "{name}" usa colunas e enfeites que alguns ATS leem fora de ordem. Para vagas online, prefira "ATS", "Clássico" ou "Minimalista".'
           : photo
               ? 'Robôs ignoram foto e alguns recrutadores preferem sem. Desligue a foto em Personalizar para vagas online.'
               : 'Layout simples, em ordem de leitura.',
+      {'name': trLang(lang, info.name)},
     );
 
-    return AtsReport(points.round().clamp(0, 100), checks);
+    return AtsReport(points.round().clamp(0, 100), checks, lang);
   }
 }

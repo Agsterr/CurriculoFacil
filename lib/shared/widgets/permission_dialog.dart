@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 class PermissionDialog extends StatelessWidget {
@@ -33,20 +34,20 @@ class PermissionDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       icon: Icon(icon, size: 48, color: Theme.of(context).primaryColor),
-      title: Text(title, textAlign: TextAlign.center),
+      title: Text(context.tr(title), textAlign: TextAlign.center),
       content: Text(
-        content,
+        context.tr(content),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Agora não'),
+          child: Text(context.tr('Agora não')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Continuar'),
+          child: Text(context.tr('Continuar')),
         ),
       ],
     );

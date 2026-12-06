@@ -1,3 +1,4 @@
+import 'core/l10n/locale_provider.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -56,9 +57,11 @@ class CurriculoFacilApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    final lang = ref.watch(effectiveLangProvider);
 
     return MaterialApp.router(
       title: 'Currículo Fácil',
+      locale: lang.locale,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -71,6 +74,8 @@ class CurriculoFacilApp extends ConsumerWidget {
       ],
       supportedLocales: const [
         Locale('pt', 'BR'),
+        Locale('en'),
+        Locale('es'),
       ],
     );
   }

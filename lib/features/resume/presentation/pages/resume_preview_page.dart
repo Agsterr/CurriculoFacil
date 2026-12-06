@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +54,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível gerar o PDF. Tente de novo.')),
+          SnackBar(content: Text(context.tr('Não foi possível gerar o PDF. Tente de novo.'))),
         );
       }
     } finally {
@@ -70,16 +71,16 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Pré-visualização')),
-        body: const EmptyState(
+        appBar: AppBar(title: Text(context.tr('Pré-visualização'))),
+        body: EmptyState(
           icon: Icons.visibility_off_outlined,
-          title: 'Nada para visualizar',
-          message: 'Nenhum currículo selecionado para visualização.',
+          title: context.tr('Nada para visualizar'),
+          message: context.tr('Nenhum currículo selecionado para visualização.'),
         ),
       );
     }
 
-    final report = AtsAnalyzer.analyze(resume);
+    final report = AtsAnalyzer.analyze(resume, lang: context.lang);
     final notifier = ref.read(currentCurriculoServiceProvider.notifier);
     final fileName =
         'curriculo-${resume.personalData.fullName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.pdf';
@@ -88,10 +89,10 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Seu currículo'),
+        title: Text(context.tr('Seu currículo')),
         actions: [
           IconButton(
-            tooltip: 'Personalizar',
+            tooltip: context.tr('Personalizar'),
             icon: const Icon(Icons.tune),
             onPressed: () => _showCustomizationSheet(context),
           ),
@@ -157,12 +158,12 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
                             child: CircularProgressIndicator(strokeWidth: 2.5),
                           )
                         : const Icon(Icons.download_rounded),
-                    label: Text(_busy ? 'Preparando...' : 'Baixar PDF'),
+                    label: Text(_busy ? context.tr('Preparando...') : context.tr('Baixar PDF')),
                   ),
                 ),
                 const SizedBox(width: 10),
                 IconButton.filledTonal(
-                  tooltip: 'Imprimir',
+                  tooltip: context.tr('Imprimir'),
                   onPressed: _busy
                       ? null
                       : () => _export(() async {
@@ -180,7 +181,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
             const SizedBox(height: 2),
             if (premium.isPremium)
               Text(
-                'Sem anúncios. Obrigado por apoiar o app!',
+                context.tr('Sem anúncios. Obrigado por apoiar o app!'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -191,8 +192,9 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
                 style: TextButton.styleFrom(
                     minimumSize: const Size.fromHeight(40),
                     textStyle: const TextStyle(fontSize: 14)),
-                child: Text('Um anúncio abre antes do download. '
-                    'Remover por ${premium.price} (uma vez só)'),
+                child: Text(context.tr(
+                    'Um anúncio abre antes do download. Remover por {price} (uma vez só)',
+                    {'price': premium.price})),
               ),
           ],
         ),
@@ -219,7 +221,7 @@ class _AtsChip extends StatelessWidget {
     final color = atsColor(report.score);
     return Semantics(
       button: true,
-      label: 'Nota ATS ${report.score}. Ver dicas',
+      label: context.tr('Nota ATS {n}. Ver dicas', {'n': report.score}),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
@@ -235,7 +237,7 @@ class _AtsChip extends StatelessWidget {
             children: [
               ScoreRing(score: report.score, size: 34),
               const SizedBox(width: 6),
-              Text('ATS',
+              Text(context.tr('ATS'),
                   style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
             ],
           ),

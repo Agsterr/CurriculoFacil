@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/premium/premium_service.dart';
@@ -35,20 +36,20 @@ class RemoveAdsSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              s.isPremium ? 'Você está sem anúncios' : 'Currículo sem anúncios',
+              s.isPremium ? context.tr('Você está sem anúncios') : context.tr('Currículo sem anúncios'),
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 14),
-            const _Benefit('Baixe e imprima seus currículos direto, sem anúncio'),
-            const _Benefit('Pague uma vez só. Sem mensalidade'),
-            const _Benefit('Vale para sempre, mesmo se trocar de celular'),
+            _Benefit('Baixe e imprima seus currículos direto, sem anúncio'),
+            _Benefit('Pague uma vez só. Sem mensalidade'),
+            _Benefit('Vale para sempre, mesmo se trocar de celular'),
             const SizedBox(height: 18),
             if (s.isPremium)
               FilledButton(
                 onPressed: () => Navigator.pop(context),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
-                child: const Text('Fechar'),
+                child: Text(context.tr('Fechar')),
               )
             else ...[
               FilledButton(
@@ -60,20 +61,20 @@ class RemoveAdsSheet extends ConsumerWidget {
                 child: s.busy
                     ? const SizedBox(
                         width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 3))
-                    : Text('Remover anúncios por ${s.price}'),
+                    : Text(context.tr('Remover anúncios por {price}', {'price': s.price})),
               ),
               TextButton(
                 onPressed: s.busy ? null : () => ref.read(premiumProvider.notifier).restore(),
                 style: TextButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     textStyle: const TextStyle(fontSize: 16)),
-                child: const Text('Já comprei. Restaurar compra'),
+                child: Text(context.tr('Já comprei. Restaurar compra')),
               ),
             ],
             if (s.message != null) ...[
               const SizedBox(height: 6),
               Text(
-                s.message!,
+                context.tr(s.message!),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
@@ -87,7 +88,7 @@ class RemoveAdsSheet extends ConsumerWidget {
 
 class _Benefit extends StatelessWidget {
   final String text;
-  const _Benefit(this.text);
+  _Benefit(this.text);
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -97,7 +98,7 @@ class _Benefit extends StatelessWidget {
           children: [
             const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 24),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: const TextStyle(fontSize: 17, height: 1.3))),
+            Expanded(child: Text(context.tr(text), style: const TextStyle(fontSize: 17, height: 1.3))),
           ],
         ),
       );

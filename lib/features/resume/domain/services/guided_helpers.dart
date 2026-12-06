@@ -1,3 +1,4 @@
+import '../../../../core/l10n/tr.dart';
 import '../../../../models/curriculo_model.dart';
 
 /// Textos de apoio do modo passo a passo.
@@ -16,7 +17,8 @@ class GuidedHelpers {
   ];
 
   /// Escreve um resumo simples com os dados que a pessoa já informou.
-  static String draftSummary(Resume r, {DateTime? now}) {
+  static String draftSummary(Resume r, {DateTime? now, AppLang lang = AppLang.pt}) {
+    String t(String pt, [Map<String, Object?>? a]) => trLang(lang, pt, a);
     final today = now ?? DateTime.now();
     final p = r.personalData;
     final headline = (p.headline ?? '').trim();
@@ -25,20 +27,22 @@ class GuidedHelpers {
     final parts = <String>[];
 
     final years = _yearsOfExperience(r, today);
-    final area = headline.isEmpty ? 'Profissional' : headline;
+    final area = headline.isEmpty ? t('Profissional') : headline;
     if (years >= 1) {
-      parts.add('$area com $years ${years == 1 ? 'ano' : 'anos'} de experiência.');
+      parts.add(t(years == 1 ? '{area} com {n} ano de experiência.' : '{area} com {n} anos de experiência.',
+          {'area': area, 'n': years}));
     } else if (r.experiences.isNotEmpty) {
-      parts.add('$area com experiência em ${r.experiences.first.company.trim()}.');
+      parts.add(t('{area} com experiência em {company}.',
+          {'area': area, 'company': r.experiences.first.company.trim()}));
     } else {
-      parts.add('$area em busca da primeira oportunidade.');
+      parts.add(t('{area} em busca da primeira oportunidade.', {'area': area}));
     }
 
     if (skills.isNotEmpty) {
-      parts.add('Habilidades em ${_join(skills)}.');
+      parts.add(t('Habilidades em {list}.', {'list': _join(skills, t('e'))}));
     }
-    parts.add('Pessoa responsável, dedicada e com vontade de aprender, '
-        'pronta para contribuir com os resultados da empresa.');
+    parts.add(t('Pessoa responsável, dedicada e com vontade de aprender, '
+        'pronta para contribuir com os resultados da empresa.'));
     return parts.join(' ');
   }
 
@@ -53,8 +57,8 @@ class GuidedHelpers {
     return months ~/ 12;
   }
 
-  static String _join(List<String> items) {
+  static String _join(List<String> items, String and) {
     if (items.length == 1) return items.first;
-    return '${items.sublist(0, items.length - 1).join(', ')} e ${items.last}';
+    return '${items.sublist(0, items.length - 1).join(', ')} $and ${items.last}';
   }
 }

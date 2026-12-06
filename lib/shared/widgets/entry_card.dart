@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'app_ui.dart';
 
@@ -63,7 +64,7 @@ class EntryCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          'Revisão necessária',
+                          context.tr('Revisão necessária'),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: warning,
                             fontWeight: FontWeight.w700,
@@ -71,7 +72,7 @@ class EntryCard extends StatelessWidget {
                         ),
                       ),
                     Text(
-                      title.isNotEmpty ? title : 'Sem título',
+                      title.isNotEmpty ? title : context.tr('Sem título'),
                       style: theme.textTheme.titleMedium,
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[

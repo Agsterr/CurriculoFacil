@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import '../../domain/services/ats_analyzer.dart';
 
@@ -70,14 +71,14 @@ class AtsScoreCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Nota ATS: ${report.label}', style: theme.textTheme.titleSmall),
+                    Text(context.tr('Nota ATS: {label}', {'label': report.label}), style: theme.textTheme.titleSmall),
                     const SizedBox(height: 2),
                     Text(
                       pending == 0
-                          ? 'Seu currículo está pronto para os robôs de seleção.'
+                          ? context.tr('Seu currículo está pronto para os robôs de seleção.')
                           : pending == 1
-                              ? '1 dica para melhorar. Toque para ver.'
-                              : '$pending dicas para melhorar. Toque para ver.',
+                              ? context.tr('1 dica para melhorar. Toque para ver.')
+                              : context.tr('{n} dicas para melhorar. Toque para ver.', {'n': pending}),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -145,7 +146,7 @@ class _AtsBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Análise ATS', style: theme.textTheme.titleLarge),
+                  Text(context.tr('Análise ATS'), style: theme.textTheme.titleLarge),
                   Text(report.label,
                       style: theme.textTheme.titleMedium?.copyWith(color: atsColor(report.score))),
                 ],
@@ -155,8 +156,8 @@ class _AtsBody extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'ATS são os sistemas e IAs que as empresas usam para ler e ranquear '
-          'currículos antes de uma pessoa ver. Estas dicas ajudam o seu a passar.',
+          context.tr('ATS são os sistemas e IAs que as empresas usam para ler e ranquear '
+              'currículos antes de uma pessoa ver. Estas dicas ajudam o seu a passar.'),
           style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),

@@ -46,7 +46,7 @@ class ModernTemplate implements ResumeTemplate {
               pw.Center(
                 child: k.avatar(sw * 0.56, ring: fg, initials: true, initialsBg: shade(bg, 0.22)),
               ),
-              sideTitle('CONTATO'),
+              sideTitle(k.tr('CONTATO')),
               for (final item in k.contacts())
                 pw.Padding(
                   padding: const pw.EdgeInsets.only(bottom: 7),
@@ -62,7 +62,7 @@ class ModernTemplate implements ResumeTemplate {
                   ),
                 ),
               if (c.skills.isNotEmpty) ...[
-                sideTitle('HABILIDADES'),
+                sideTitle(k.tr('HABILIDADES')),
                 pw.Wrap(spacing: 4, runSpacing: 4, children: [
                   for (final s in c.skills)
                     k.draft(
@@ -79,7 +79,7 @@ class ModernTemplate implements ResumeTemplate {
                 ]),
               ],
               if (c.languages.isNotEmpty) ...[
-                sideTitle('IDIOMAS'),
+                sideTitle(k.tr('IDIOMAS')),
                 for (final l in c.languages)
                   pw.Padding(
                     padding: const pw.EdgeInsets.only(bottom: 6),
@@ -102,7 +102,7 @@ class ModernTemplate implements ResumeTemplate {
                               ),
                             ),
                           pw.SizedBox(width: 5),
-                          k.text(ResumeContent.levelLabel(l.proficiency), size: 8, color: soft),
+                          k.text(c.levelLabel(l.proficiency), size: 8, color: soft),
                         ]),
                       ],
                     ),
@@ -121,7 +121,7 @@ class ModernTemplate implements ResumeTemplate {
           ]),
         );
 
-    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    final doc = pw.Document(title: '${c.lang.resumeWord} - ${c.name}', author: c.name);
     doc.addPage(
       pw.MultiPage(
         pageTheme: pw.PageTheme(
@@ -147,10 +147,10 @@ class ModernTemplate implements ResumeTemplate {
             k.text(c.headline, size: 13, color: bg, bold: true),
           ],
           if (c.objective.isNotEmpty) ...[
-            title('SOBRE MIM'),
+            title(k.tr('SOBRE MIM')),
             k.text(c.objective, size: 10, lineSpacing: 1.45),
           ],
-          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA'),
+          if (c.experiences.isNotEmpty) title(k.tr('EXPERIÊNCIA')),
           for (final e in c.experiences)
             k.draft(
               pw.Padding(
@@ -171,7 +171,7 @@ class ModernTemplate implements ResumeTemplate {
               ),
               e.isConfirmed,
             ),
-          if (c.education.isNotEmpty) title('FORMAÇÃO'),
+          if (c.education.isNotEmpty) title(k.tr('FORMAÇÃO')),
           for (final e in c.education)
             k.draft(
               pw.Padding(
@@ -179,7 +179,7 @@ class ModernTemplate implements ResumeTemplate {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    k.text(ResumeContent.educationTitle(e), size: 11, bold: true),
+                    k.text(c.educationTitle(e), size: 11, bold: true),
                     pw.Row(children: [
                       pw.Expanded(child: k.text(e.institution, size: 10, italic: true, color: bg)),
                       k.text(c.educationPeriod(e), size: 9, color: PdfCtx.muted, bold: true),

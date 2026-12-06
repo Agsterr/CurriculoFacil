@@ -1963,6 +1963,7 @@ mixin _$ResumeStyle {
   double get textScale => throw _privateConstructorUsedError;
   bool get showPhoto => throw _privateConstructorUsedError;
   String get fontFamily => throw _privateConstructorUsedError;
+  String get language => throw _privateConstructorUsedError;
 
   /// Serializes this ResumeStyle to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -1987,7 +1988,8 @@ abstract class $ResumeStyleCopyWith<$Res> {
       String frameType,
       double textScale,
       bool showPhoto,
-      String fontFamily});
+      String fontFamily,
+      String language});
 }
 
 /// @nodoc
@@ -2012,6 +2014,7 @@ class _$ResumeStyleCopyWithImpl<$Res, $Val extends ResumeStyle>
     Object? textScale = null,
     Object? showPhoto = null,
     Object? fontFamily = null,
+    Object? language = null,
   }) {
     return _then(_value.copyWith(
       templateId: null == templateId
@@ -2042,6 +2045,10 @@ class _$ResumeStyleCopyWithImpl<$Res, $Val extends ResumeStyle>
           ? _value.fontFamily
           : fontFamily // ignore: cast_nullable_to_non_nullable
               as String,
+      language: null == language
+          ? _value.language
+          : language // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 }
@@ -2061,7 +2068,8 @@ abstract class _$$ResumeStyleImplCopyWith<$Res>
       String frameType,
       double textScale,
       bool showPhoto,
-      String fontFamily});
+      String fontFamily,
+      String language});
 }
 
 /// @nodoc
@@ -2084,6 +2092,7 @@ class __$$ResumeStyleImplCopyWithImpl<$Res>
     Object? textScale = null,
     Object? showPhoto = null,
     Object? fontFamily = null,
+    Object? language = null,
   }) {
     return _then(_$ResumeStyleImpl(
       templateId: null == templateId
@@ -2114,6 +2123,10 @@ class __$$ResumeStyleImplCopyWithImpl<$Res>
           ? _value.fontFamily
           : fontFamily // ignore: cast_nullable_to_non_nullable
               as String,
+      language: null == language
+          ? _value.language
+          : language // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -2128,7 +2141,8 @@ class _$ResumeStyleImpl implements _ResumeStyle {
       this.frameType = 'none',
       this.textScale = 1.0,
       this.showPhoto = true,
-      this.fontFamily = 'Roboto'});
+      this.fontFamily = 'Roboto',
+      this.language = 'pt'});
 
   factory _$ResumeStyleImpl.fromJson(Map<String, dynamic> json) =>
       _$$ResumeStyleImplFromJson(json);
@@ -2155,10 +2169,13 @@ class _$ResumeStyleImpl implements _ResumeStyle {
   @override
   @JsonKey()
   final String fontFamily;
+  @override
+  @JsonKey()
+  final String language;
 
   @override
   String toString() {
-    return 'ResumeStyle(templateId: $templateId, primaryColor: $primaryColor, secondaryColor: $secondaryColor, frameType: $frameType, textScale: $textScale, showPhoto: $showPhoto, fontFamily: $fontFamily)';
+    return 'ResumeStyle(templateId: $templateId, primaryColor: $primaryColor, secondaryColor: $secondaryColor, frameType: $frameType, textScale: $textScale, showPhoto: $showPhoto, fontFamily: $fontFamily, language: $language)';
   }
 
   @override
@@ -2179,13 +2196,15 @@ class _$ResumeStyleImpl implements _ResumeStyle {
             (identical(other.showPhoto, showPhoto) ||
                 other.showPhoto == showPhoto) &&
             (identical(other.fontFamily, fontFamily) ||
-                other.fontFamily == fontFamily));
+                other.fontFamily == fontFamily) &&
+            (identical(other.language, language) ||
+                other.language == language));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, templateId, primaryColor,
-      secondaryColor, frameType, textScale, showPhoto, fontFamily);
+      secondaryColor, frameType, textScale, showPhoto, fontFamily, language);
 
   /// Create a copy of ResumeStyle
   /// with the given fields replaced by the non-null parameter values.
@@ -2211,7 +2230,8 @@ abstract class _ResumeStyle implements ResumeStyle {
       final String frameType,
       final double textScale,
       final bool showPhoto,
-      final String fontFamily}) = _$ResumeStyleImpl;
+      final String fontFamily,
+      final String language}) = _$ResumeStyleImpl;
 
   factory _ResumeStyle.fromJson(Map<String, dynamic> json) =
       _$ResumeStyleImpl.fromJson;
@@ -2230,6 +2250,8 @@ abstract class _ResumeStyle implements ResumeStyle {
   bool get showPhoto;
   @override
   String get fontFamily;
+  @override
+  String get language;
 
   /// Create a copy of ResumeStyle
   /// with the given fields replaced by the non-null parameter values.

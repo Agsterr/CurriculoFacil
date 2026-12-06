@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 
 /// Componentes visuais reutilizados pelas telas do app.
@@ -234,12 +235,12 @@ Future<bool> confirmDestructive(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: Icon(Icons.delete_outline, color: scheme.error),
-      title: Text(title),
-      content: Text(message, textAlign: TextAlign.center),
+      title: Text(context.tr(title)),
+      content: Text(context.tr(message), textAlign: TextAlign.center),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancelar'),
+          child: Text(context.tr('Cancelar')),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -248,7 +249,7 @@ Future<bool> confirmDestructive(
             minimumSize: const Size(64, 40),
           ),
           onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(confirmLabel),
+          child: Text(context.tr(confirmLabel)),
         ),
       ],
     ),
@@ -271,17 +272,17 @@ class EditDeleteMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return PopupMenuButton<String>(
-      tooltip: 'Opções',
+      tooltip: context.tr('Opções'),
       icon: const Icon(Icons.more_vert),
       onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
       itemBuilder: (_) => [
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'edit',
           child: Row(
             children: [
               Icon(Icons.edit_outlined, size: 20),
               SizedBox(width: 12),
-              Text('Editar'),
+              Text(context.tr('Editar')),
             ],
           ),
         ),
@@ -291,7 +292,7 @@ class EditDeleteMenu extends StatelessWidget {
             children: [
               Icon(Icons.delete_outline, size: 20, color: scheme.error),
               const SizedBox(width: 12),
-              Text('Excluir', style: TextStyle(color: scheme.error)),
+              Text(context.tr('Excluir'), style: TextStyle(color: scheme.error)),
             ],
           ),
         ),

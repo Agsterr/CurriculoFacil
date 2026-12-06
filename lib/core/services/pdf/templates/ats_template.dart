@@ -43,7 +43,7 @@ class AtsTemplate implements ResumeTemplate {
           item.isLink ? k.link(item.value, size: 9.5 * k.scale) : k.text(item.value, size: 9.5));
     }
 
-    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    final doc = pw.Document(title: '${c.lang.resumeWord} - ${c.name}', author: c.name);
     doc.addPage(
       pw.MultiPage(
         pageTheme: pw.PageTheme(
@@ -60,10 +60,10 @@ class AtsTemplate implements ResumeTemplate {
           pw.SizedBox(height: 6),
           pw.Wrap(runSpacing: 3, children: contact),
           if (c.objective.isNotEmpty) ...[
-            title('RESUMO PROFISSIONAL'),
+            title(k.tr('RESUMO PROFISSIONAL')),
             k.text(c.objective, size: 10.5, lineSpacing: 1.4),
           ],
-          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA PROFISSIONAL'),
+          if (c.experiences.isNotEmpty) title(k.tr('EXPERIÊNCIA PROFISSIONAL')),
           for (final e in c.experiences)
             k.draft(
               pw.Padding(
@@ -88,7 +88,7 @@ class AtsTemplate implements ResumeTemplate {
               ),
               e.isConfirmed,
             ),
-          if (c.education.isNotEmpty) title('FORMAÇÃO ACADÊMICA'),
+          if (c.education.isNotEmpty) title(k.tr('FORMAÇÃO ACADÊMICA')),
           for (final e in c.education)
             k.draft(
               pw.Padding(
@@ -101,7 +101,7 @@ class AtsTemplate implements ResumeTemplate {
                       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                       children: [
                         pw.Expanded(
-                            child: k.text(ResumeContent.educationTitle(e), size: 11.5, bold: true)),
+                            child: k.text(c.educationTitle(e), size: 11.5, bold: true)),
                         pw.SizedBox(width: 8),
                         k.text(c.educationPeriod(e), size: 10, color: PdfCtx.muted),
                       ],
@@ -113,14 +113,14 @@ class AtsTemplate implements ResumeTemplate {
               e.isConfirmed,
             ),
           if (c.skills.isNotEmpty) ...[
-            title('HABILIDADES'),
+            title(k.tr('HABILIDADES')),
             k.text(c.skills.map((s) => s.name.trim()).join(', '), size: 10.5, lineSpacing: 1.45),
           ],
           if (c.languages.isNotEmpty) ...[
-            title('IDIOMAS'),
+            title(k.tr('IDIOMAS')),
             k.text(
               c.languages
-                  .map((l) => '${l.name.trim()} (${ResumeContent.levelLabel(l.proficiency)})')
+                  .map((l) => '${l.name.trim()} (${c.levelLabel(l.proficiency)})')
                   .join(', '),
               size: 10.5,
             ),

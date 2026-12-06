@@ -1,3 +1,4 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:curriculofacil/models/curriculo_model.dart';
 import 'package:curriculofacil/features/resume/presentation/pages/personal_data_page.dart';
 import 'package:curriculofacil/services/curriculo_service.dart';
@@ -33,6 +34,9 @@ void main() {
           currentCurriculoServiceProvider.overrideWith(() => MockCurrentCurriculoService()),
         ],
         child: const MaterialApp(
+          locale: Locale('pt', 'BR'),
+          supportedLocales: [Locale('pt', 'BR'), Locale('en'), Locale('es')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: PersonalDataPage(),
         ),
       ),

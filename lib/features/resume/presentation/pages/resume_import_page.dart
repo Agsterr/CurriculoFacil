@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,7 +72,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Erro ao processar arquivo: $e';
+        _errorMessage = context.tr('Erro ao processar arquivo: {e}', {'e': e});
       });
     } finally {
       setState(() {
@@ -131,8 +132,8 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Dados importados com sucesso! Revise os detalhes.')),
+      SnackBar(
+          content: Text(context.tr('Dados importados com sucesso! Revise os detalhes.'))),
     );
 
     context.pushReplacement('/personal-data'); // Go to first step to refine
@@ -144,7 +145,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Importar Currículo')),
+      appBar: AppBar(title: Text(context.tr('Importar Currículo'))),
       body: _isLoading
           ? Center(
               child: Column(
@@ -152,11 +153,11 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                 children: [
                   const CircularProgressIndicator(),
                   const SizedBox(height: 20),
-                  Text('Lendo seu documento...',
+                  Text(context.tr('Lendo seu documento...'),
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'Isso pode levar alguns segundos.',
+                    context.tr('Isso pode levar alguns segundos.'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -183,13 +184,13 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Aproveite seu currículo antigo',
+                    context.tr('Aproveite seu currículo antigo'),
                     style: theme.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Tire uma foto ou anexe um PDF e nós preenchemos os campos automaticamente para você revisar.',
+                    context.tr('Tire uma foto ou anexe um PDF e nós preenchemos os campos automaticamente para você revisar.'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
@@ -198,42 +199,42 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                   const SizedBox(height: 32),
                   _SourceOption(
                     icon: Icons.photo_camera_outlined,
-                    title: 'Tirar foto',
-                    subtitle: 'Fotografe o currículo impresso',
+                    title: context.tr('Tirar foto'),
+                    subtitle: context.tr('Fotografe o currículo impresso'),
                     onTap: () => _pickFile(true),
                   ),
                   const SizedBox(height: 12),
                   _SourceOption(
                     icon: Icons.upload_file_outlined,
-                    title: 'Anexar arquivo',
-                    subtitle: 'PDF, JPG ou PNG do seu aparelho',
+                    title: context.tr('Anexar arquivo'),
+                    subtitle: context.tr('PDF, JPG ou PNG do seu aparelho'),
                     onTap: () => _pickFile(false),
                   ),
                 ] else ...[
                   FormSectionCard(
-                    title: 'Revise os dados identificados',
+                    title: context.tr('Revise os dados identificados'),
                     icon: Icons.fact_check_outlined,
                     children: [
                       TextField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Nome Completo',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Nome Completo'),
                           prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
                       const SizedBox(height: 16),
                       TextField(
                         controller: _emailController,
-                        decoration: const InputDecoration(
-                          labelText: 'E-mail',
+                        decoration: InputDecoration(
+                          labelText: context.tr('E-mail'),
                           prefixIcon: Icon(Icons.email_outlined),
                         ),
                       ),
                       const SizedBox(height: 16),
                       TextField(
                         controller: _phoneController,
-                        decoration: const InputDecoration(
-                          labelText: 'Telefone',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Telefone'),
                           prefixIcon: Icon(Icons.phone_outlined),
                         ),
                       ),
@@ -242,16 +243,16 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                   const SizedBox(height: 16),
                   if (_draft!.experiences.isNotEmpty) ...[
                     _buildInfoCard(
-                      'Experiências detectadas',
-                      '${_draft!.experiences.length} item(s) encontrado(s). Será necessário detalhar datas e descrições.',
+                      context.tr('Experiências detectadas'),
+                      context.tr('{n} item(s) encontrado(s). Será necessário detalhar datas e descrições.', {'n': _draft!.experiences.length}),
                       Icons.work_outline,
                     ),
                     const SizedBox(height: 12),
                   ],
                   if (_draft!.education.isNotEmpty) ...[
                     _buildInfoCard(
-                      'Formação detectada',
-                      '${_draft!.education.length} item(s) encontrado(s).',
+                      context.tr('Formação detectada'),
+                      context.tr('{n} item(s) encontrado(s).', {'n': _draft!.education.length}),
                       Icons.school_outlined,
                     ),
                     const SizedBox(height: 12),
@@ -260,12 +261,12 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                   FilledButton.icon(
                     onPressed: _confirmImport,
                     icon: const Icon(Icons.check),
-                    label: const Text('Confirmar e Editar'),
+                    label: Text(context.tr('Confirmar e Editar')),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => setState(() => _draft = null),
-                    child: const Text('Cancelar / Tentar Novamente'),
+                    child: Text(context.tr('Cancelar / Tentar Novamente')),
                   ),
                 ],
                 if (_errorMessage != null)

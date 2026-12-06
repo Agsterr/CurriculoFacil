@@ -57,7 +57,7 @@ class MinimalistTemplate implements ResumeTemplate {
           confirmed,
         );
 
-    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    final doc = pw.Document(title: '${c.lang.resumeWord} - ${c.name}', author: c.name);
     doc.addPage(
       pw.MultiPage(
         pageTheme: pw.PageTheme(
@@ -94,13 +94,13 @@ class MinimalistTemplate implements ResumeTemplate {
                   : k.text(item.value, size: 9, color: PdfCtx.muted),
           ]),
           if (c.objective.isNotEmpty) ...[
-            title('PERFIL'),
+            title(k.tr('PERFIL')),
             pw.Padding(
               padding: const pw.EdgeInsets.only(left: dateW),
               child: k.text(c.objective, size: 10, lineSpacing: 1.5),
             ),
           ],
-          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA'),
+          if (c.experiences.isNotEmpty) title(k.tr('EXPERIÊNCIA')),
           for (final e in c.experiences)
             row(
                 c.experiencePeriod(e),
@@ -111,18 +111,18 @@ class MinimalistTemplate implements ResumeTemplate {
                   k.description(e.description, size: 9.5),
                 ],
                 e.isConfirmed),
-          if (c.education.isNotEmpty) title('FORMAÇÃO'),
+          if (c.education.isNotEmpty) title(k.tr('FORMAÇÃO')),
           for (final e in c.education)
             row(
                 c.educationPeriod(e),
                 [
-                  k.text(ResumeContent.educationTitle(e).toUpperCase(),
+                  k.text(c.educationTitle(e).toUpperCase(),
                       size: 10.5, bold: true, letterSpacing: 0.5),
                   k.text(e.institution, size: 10, color: PdfCtx.muted),
                 ],
                 e.isConfirmed),
           if (c.skills.isNotEmpty) ...[
-            title('HABILIDADES'),
+            title(k.tr('HABILIDADES')),
             pw.Padding(
               padding: const pw.EdgeInsets.only(left: dateW),
               child: k.text(c.skills.map((s) => s.name.trim()).join('   /   '),
@@ -130,13 +130,13 @@ class MinimalistTemplate implements ResumeTemplate {
             ),
           ],
           if (c.languages.isNotEmpty) ...[
-            title('IDIOMAS'),
+            title(k.tr('IDIOMAS')),
             pw.Padding(
               padding: const pw.EdgeInsets.only(left: dateW),
               child: k.text(
                 c.languages
                     .map((l) =>
-                        '${l.name.trim()} (${ResumeContent.levelLabel(l.proficiency).toLowerCase()})')
+                        '${l.name.trim()} (${c.levelLabel(l.proficiency).toLowerCase()})')
                     .join('   /   '),
                 size: 10,
               ),

@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +28,7 @@ class _ProfileImagePickerState extends ConsumerState<ProfileImagePicker> {
           if (!mounted) return;
           final shouldOpenSettings = await PermissionDialog.show(
             context: context,
-            title: 'Acesso à Câmera',
+            title: context.tr('Acesso à Câmera'),
             content:
                 'Para tirar uma foto para seu currículo, precisamos acessar a câmera. Ative nas configurações.',
             icon: Icons.no_photography,
@@ -41,7 +42,7 @@ class _ProfileImagePickerState extends ConsumerState<ProfileImagePicker> {
         if (!mounted) return;
         final shouldRequest = await PermissionDialog.show(
           context: context,
-          title: 'Usar Câmera',
+          title: context.tr('Usar Câmera'),
           content: 'Podemos usar sua câmera para tirar uma foto para o perfil?',
           icon: Icons.camera_alt,
         );
@@ -52,7 +53,7 @@ class _ProfileImagePickerState extends ConsumerState<ProfileImagePicker> {
         if (!requestStatus.isGranted) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Permissão de câmera negada')),
+              SnackBar(content: Text(context.tr('Permissão de câmera negada'))),
             );
           }
           return;
@@ -95,7 +96,7 @@ class _ProfileImagePickerState extends ConsumerState<ProfileImagePicker> {
             hideBottomControls: true,
           ),
           IOSUiSettings(
-            title: 'Ajustar Foto',
+            title: context.tr('Ajustar Foto'),
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,
           ),
@@ -133,7 +134,7 @@ class _ProfileImagePickerState extends ConsumerState<ProfileImagePicker> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Galeria'),
+              title: Text(context.tr('Galeria')),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.gallery);
@@ -141,7 +142,7 @@ class _ProfileImagePickerState extends ConsumerState<ProfileImagePicker> {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt),
-              title: const Text('Câmera'),
+              title: Text(context.tr('Câmera')),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.camera);

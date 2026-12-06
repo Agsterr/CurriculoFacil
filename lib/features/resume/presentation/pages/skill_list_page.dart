@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -56,17 +57,17 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
     final skills = resume?.skills ?? [];
     final names = skills.map((s) => s.name.toLowerCase()).toSet();
     final suggestions =
-        _suggestions.where((s) => !names.contains(s.toLowerCase())).toList();
+        _suggestions.where((s) => !names.contains(s.toLowerCase()) && !names.contains(context.tr(s).toLowerCase())).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Habilidades'),
+        title: Text(context.tr('Habilidades')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           FormSectionCard(
-            title: 'Adicionar habilidade',
+            title: context.tr('Adicionar habilidade'),
             icon: Icons.add_circle_outline,
             children: [
               Row(
@@ -75,8 +76,8 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
                   Expanded(
                     child: SpeechTextField(
                       controller: _controller,
-                      labelText: 'Nova habilidade',
-                      hintText: 'Ex: Flutter, Excel, Liderança',
+                      labelText: context.tr('Nova habilidade'),
+                      hintText: context.tr('Ex: Flutter, Excel, Liderança'),
                       prefixIcon: Icons.auto_awesome_outlined,
                       onSubmitted: (_) => _addSkill(),
                     ),
@@ -111,8 +112,8 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
                     for (final s in suggestions)
                       ActionChip(
                         avatar: const Icon(Icons.add, size: 18),
-                        label: Text(s),
-                        onPressed: () => _addSkill(s),
+                        label: Text(context.tr(s)),
+                        onPressed: () => _addSkill(context.tr(s)),
                       ),
                   ],
                 ),
@@ -121,18 +122,18 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
           ),
           const SizedBox(height: 16),
           if (skills.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 24),
               child: EmptyState(
                 icon: Icons.auto_awesome_outlined,
-                title: 'Nenhuma habilidade ainda',
+                title: context.tr('Nenhuma habilidade ainda'),
                 message:
-                    'Digite acima ou toque em uma sugestão para adicionar.',
+                    context.tr('Digite acima ou toque em uma sugestão para adicionar.'),
               ),
             )
           else
             FormSectionCard(
-              title: 'Suas habilidades (${skills.length})',
+              title: context.tr('Suas habilidades ({n})', {'n': skills.length}),
               icon: Icons.check_circle_outline,
               children: [
                 Wrap(

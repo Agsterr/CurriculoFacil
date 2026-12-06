@@ -83,7 +83,7 @@ class ExecutiveTemplate implements ResumeTemplate {
           child: k.text(t, size: 8.5, bold: true, color: shade(bg, 0.1)),
         );
 
-    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    final doc = pw.Document(title: '${c.lang.resumeWord} - ${c.name}', author: c.name);
     doc.addPage(
       pw.MultiPage(
         pageTheme: pw.PageTheme(
@@ -108,10 +108,10 @@ class ExecutiveTemplate implements ResumeTemplate {
           // Espaço da faixa (desenhada no fundo) na primeira página.
           pw.SizedBox(height: bandH - marginTop + 6),
           if (c.objective.isNotEmpty) ...[
-            title('PERFIL PROFISSIONAL'),
+            title(k.tr('PERFIL PROFISSIONAL')),
             k.text(c.objective, size: 10.5, lineSpacing: 1.45),
           ],
-          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA PROFISSIONAL'),
+          if (c.experiences.isNotEmpty) title(k.tr('EXPERIÊNCIA PROFISSIONAL')),
           for (final e in c.experiences)
             k.draft(
               pw.Padding(
@@ -141,7 +141,7 @@ class ExecutiveTemplate implements ResumeTemplate {
               ),
               e.isConfirmed,
             ),
-          if (c.education.isNotEmpty) title('FORMAÇÃO ACADÊMICA'),
+          if (c.education.isNotEmpty) title(k.tr('FORMAÇÃO ACADÊMICA')),
           for (final e in c.education)
             k.draft(
               pw.Padding(
@@ -153,7 +153,7 @@ class ExecutiveTemplate implements ResumeTemplate {
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          k.text(ResumeContent.educationTitle(e), size: 11, bold: true),
+                          k.text(c.educationTitle(e), size: 11, bold: true),
                           k.text(e.institution, size: 10.5, color: bg, bold: true),
                         ],
                       ),
@@ -165,7 +165,7 @@ class ExecutiveTemplate implements ResumeTemplate {
               e.isConfirmed,
             ),
           if (c.skills.isNotEmpty) ...[
-            title('HABILIDADES'),
+            title(k.tr('HABILIDADES')),
             pw.Wrap(spacing: 5, runSpacing: 5, children: [
               for (final s in c.skills)
                 k.draft(
@@ -182,12 +182,12 @@ class ExecutiveTemplate implements ResumeTemplate {
             ]),
           ],
           if (c.languages.isNotEmpty) ...[
-            title('IDIOMAS'),
+            title(k.tr('IDIOMAS')),
             pw.Wrap(spacing: 22, runSpacing: 5, children: [
               for (final l in c.languages)
                 pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
                   k.text(l.name.trim(), size: 10.5, bold: true),
-                  k.text('  ${ResumeContent.levelLabel(l.proficiency)}',
+                  k.text('  ${c.levelLabel(l.proficiency)}',
                       size: 10, color: PdfCtx.muted),
                 ]),
             ]),

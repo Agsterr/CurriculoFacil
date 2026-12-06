@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/pdf/template_catalog.dart';
@@ -31,14 +32,14 @@ class ResumeCustomizationSheet extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           children: [
             Text(
-              'Personalizar Currículo',
+              context.tr('Personalizar Currículo'),
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            _buildSectionTitle(context, 'Cores'),
+            _buildSectionTitle(context, context.tr('Cores')),
             const SizedBox(height: 10),
-            Text('Cor Principal', style: mutedStyle),
+            Text(context.tr('Cor Principal'), style: mutedStyle),
             const SizedBox(height: 5),
             _ColorPickerRow(
               selectedColor: style.primaryColor,
@@ -46,7 +47,7 @@ class ResumeCustomizationSheet extends ConsumerWidget {
             ),
             if (style.templateId == 'minimalist') ...[
               const SizedBox(height: 10),
-              Text('Cor Secundária', style: mutedStyle),
+              Text(context.tr('Cor Secundária'), style: mutedStyle),
               const SizedBox(height: 5),
               _ColorPickerRow(
                 selectedColor: style.secondaryColor,
@@ -56,29 +57,29 @@ class ResumeCustomizationSheet extends ConsumerWidget {
             ],
             const SizedBox(height: 20),
             if (TemplateCatalog.byId(style.templateId).supportsFrame) ...[
-              _buildSectionTitle(context, 'Estilo & Moldura'),
+              _buildSectionTitle(context, context.tr('Estilo & Moldura')),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
                 children: [
                   _ChipOption(
-                    label: 'Sem Moldura',
+                    label: context.tr('Sem Moldura'),
                     selected: style.frameType == 'none',
                     onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'none')),
                   ),
                   _ChipOption(
-                    label: 'Linha Lateral',
+                    label: context.tr('Linha Lateral'),
                     selected: style.frameType == 'side',
                     onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'side')),
                   ),
                   _ChipOption(
-                    label: 'Linha Superior',
+                    label: context.tr('Linha Superior'),
                     selected: style.frameType == 'top_line',
                     onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'top_line')),
                   ),
                   _ChipOption(
-                    label: 'Caixa',
+                    label: context.tr('Caixa'),
                     selected: style.frameType == 'box',
                     onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'box')),
                   ),
@@ -86,7 +87,22 @@ class ResumeCustomizationSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
             ],
-            _buildSectionTitle(context, 'Tamanho do texto'),
+            _buildSectionTitle(context, context.tr('Idioma do currículo (PDF)')),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final l in AppLang.values)
+                  _ChipOption(
+                    label: l.label,
+                    selected: style.language == l.code,
+                    onSelected: (_) => notifier.updateStyle(style.copyWith(language: l.code)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            _buildSectionTitle(context, context.tr('Tamanho do texto')),
             Row(
               children: [
                 const Icon(Icons.text_decrease, size: 18),
@@ -104,22 +120,22 @@ class ResumeCustomizationSheet extends ConsumerWidget {
               ],
             ),
             Text(
-              'Diminua para caber em uma página; aumente para facilitar a leitura.',
+              context.tr('Diminua para caber em uma página; aumente para facilitar a leitura.'),
               style: mutedStyle,
             ),
             const SizedBox(height: 20),
-            _buildSectionTitle(context, 'Opções de Visualização'),
+            _buildSectionTitle(context, context.tr('Opções de Visualização')),
             if (TemplateCatalog.byId(style.templateId).usesPhoto)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Exibir Foto'),
+                title: Text(context.tr('Exibir Foto')),
                 value: style.showPhoto,
                 onChanged: (val) => notifier.updateStyle(style.copyWith(showPhoto: val)),
               ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Destacar Itens Não Confirmados'),
-              subtitle: const Text('Marca em amarelo campos que precisam de revisão'),
+              title: Text(context.tr('Destacar Itens Não Confirmados')),
+              subtitle: Text(context.tr('Marca em amarelo campos que precisam de revisão')),
               value: ref.watch(draftModeProvider),
               onChanged: (val) => ref.read(draftModeProvider.notifier).state = val,
             ),
@@ -127,10 +143,11 @@ class ResumeCustomizationSheet extends ConsumerWidget {
             OutlinedButton.icon(
               onPressed: () {
                 // Reset to default
-                notifier.updateStyle(ResumeStyle(templateId: style.templateId));
+                notifier.updateStyle(
+                    ResumeStyle(templateId: style.templateId, language: style.language));
               },
               icon: const Icon(Icons.refresh),
-              label: const Text('Restaurar Padrão'),
+              label: Text(context.tr('Restaurar Padrão')),
             ),
             const SizedBox(height: 20),
           ],
@@ -237,11 +254,11 @@ class _ChipOption extends StatelessWidget {
       selectedColor: Theme.of(context).colorScheme.primaryContainer,
       labelStyle: TextStyle(
         color: selected
-            ? Theme.of(context).colorScheme.primary
+            ? Theme.of(context).colorScheme.onPrimaryContainer
             : Theme.of(context).colorScheme.onSurface,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
-      checkmarkColor: Theme.of(context).colorScheme.primary,
+      checkmarkColor: Theme.of(context).colorScheme.onPrimaryContainer,
     );
   }
 }

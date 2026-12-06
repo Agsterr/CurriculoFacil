@@ -191,6 +191,7 @@ _$ResumeStyleImpl _$$ResumeStyleImplFromJson(Map<String, dynamic> json) =>
       textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
       showPhoto: json['showPhoto'] as bool? ?? true,
       fontFamily: json['fontFamily'] as String? ?? 'Roboto',
+      language: json['language'] as String? ?? 'pt',
     );
 
 Map<String, dynamic> _$$ResumeStyleImplToJson(_$ResumeStyleImpl instance) =>
@@ -202,4 +203,5 @@ Map<String, dynamic> _$$ResumeStyleImplToJson(_$ResumeStyleImpl instance) =>
       'textScale': instance.textScale,
       'showPhoto': instance.showPhoto,
       'fontFamily': instance.fontFamily,
+      'language': instance.language,
     };

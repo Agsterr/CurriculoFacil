@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/services/pdf/template_catalog.dart';
 
@@ -192,7 +193,8 @@ class TemplatePicker extends StatelessWidget {
           return Semantics(
             button: true,
             selected: selected,
-            label: 'Estilo ${t.name}${t.atsFriendly ? ', compatível com ATS' : ''}',
+            label: context.tr('Estilo {name}', {'name': context.tr(t.name)}) +
+                (t.atsFriendly ? context.tr(', compatível com ATS') : ''),
             child: GestureDetector(
               onTap: () => onSelected(t),
               child: SizedBox(
@@ -241,7 +243,7 @@ class TemplatePicker extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      t.name,
+                      context.tr(t.name),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelLarge?.copyWith(

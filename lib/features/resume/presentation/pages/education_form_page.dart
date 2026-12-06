@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -63,7 +64,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
       initialDate: initialDate,
       firstDate: firstDate,
       lastDate: now,
-      locale: const Locale('pt', 'BR'),
+      locale: context.lang.locale,
     );
 
     if (picked != null) {
@@ -81,7 +82,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
     if (_formKey.currentState!.validate()) {
       if (_startDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Selecione a data de início')),
+          SnackBar(content: Text(context.tr('Selecione a data de início'))),
         );
         return;
       }
@@ -108,8 +109,8 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
     }
   }
 
-  String _formatDate(DateTime? date) {
-    if (date == null) return 'Selecionar';
+  String _formatDate(BuildContext context, DateTime? date) {
+    if (date == null) return context.tr('Selecionar');
     return DateFormat('dd/MM/yyyy').format(date);
   }
 
@@ -119,7 +120,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar Formação' : 'Nova Formação'),
+        title: Text(isEditing ? context.tr('Editar Formação') : context.tr('Nova Formação')),
       ),
       body: Form(
         key: _formKey,
@@ -127,15 +128,15 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             FormSectionCard(
-              title: 'Curso',
+              title: context.tr('Curso'),
               icon: Icons.school_outlined,
               children: [
                 SpeechTextField(
                   controller: _institutionController,
-                  labelText: 'Instituição de Ensino *',
+                  labelText: context.tr('Instituição de Ensino *'),
                   prefixIcon: Icons.account_balance_outlined,
                   validator: (v) =>
-                      v?.isEmpty == true ? 'Informe a instituição' : null,
+                      v?.isEmpty == true ? context.tr('Informe a instituição') : null,
                   suffixAction: OCRButton(
                     onTextRecognized: (text) =>
                         _institutionController.text = text,
@@ -144,40 +145,40 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
                 const SizedBox(height: 16),
                 SpeechTextField(
                   controller: _degreeController,
-                  labelText: 'Tipo de Formação (Grau) *',
-                  hintText: 'Ex: Bacharelado, Técnico, Pós-graduação',
+                  labelText: context.tr('Tipo de Formação (Grau) *'),
+                  hintText: context.tr('Ex: Bacharelado, Técnico, Pós-graduação'),
                   prefixIcon: Icons.workspace_premium_outlined,
                   validator: (v) =>
-                      v?.isEmpty == true ? 'Informe o tipo de formação' : null,
+                      v?.isEmpty == true ? context.tr('Informe o tipo de formação') : null,
                 ),
                 const SizedBox(height: 16),
                 SpeechTextField(
                   controller: _fieldController,
-                  labelText: 'Curso',
-                  hintText: 'Ex: Engenharia de Software, Administração',
+                  labelText: context.tr('Curso'),
+                  hintText: context.tr('Ex: Engenharia de Software, Administração'),
                   prefixIcon: Icons.menu_book_outlined,
                 ),
               ],
             ),
             const SizedBox(height: 16),
             FormSectionCard(
-              title: 'Período',
+              title: context.tr('Período'),
               icon: Icons.date_range_outlined,
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: DateField(
-                        label: 'Início *',
-                        value: _formatDate(_startDate),
+                        label: context.tr('Início *'),
+                        value: _formatDate(context, _startDate),
                         onTap: () => _pickDate(true),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: DateField(
-                        label: 'Término',
-                        value: _isCurrent ? 'Cursando' : _formatDate(_endDate),
+                        label: context.tr('Término'),
+                        value: _isCurrent ? context.tr('Cursando') : _formatDate(context, _endDate),
                         enabled: !_isCurrent,
                         onTap: () => _pickDate(false),
                       ),
@@ -187,7 +188,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
                 const SizedBox(height: 4),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Estudo aqui atualmente'),
+                  title: Text(context.tr('Estudo aqui atualmente')),
                   value: _isCurrent,
                   onChanged: (val) {
                     setState(() {
@@ -205,7 +206,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
         child: FilledButton.icon(
           onPressed: _save,
           icon: const Icon(Icons.check),
-          label: Text(isEditing ? 'Salvar Alterações' : 'Adicionar Formação'),
+          label: Text(isEditing ? context.tr('Salvar Alterações') : context.tr('Adicionar Formação')),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
@@ -48,7 +49,7 @@ class _SpeechTextFieldState extends State<SpeechTextField> {
           if (!mounted) return;
           final shouldOpenSettings = await PermissionDialog.show(
             context: context,
-            title: 'Permissão Necessária',
+            title: context.tr('Permissão Necessária'),
             content: 'Para usar a digitação por voz, precisamos acessar o microfone.',
             icon: Icons.mic_off,
           );
@@ -61,7 +62,7 @@ class _SpeechTextFieldState extends State<SpeechTextField> {
         if (!mounted) return;
         final shouldRequest = await PermissionDialog.show(
           context: context,
-          title: 'Digitação por Voz',
+          title: context.tr('Digitação por Voz'),
           content: 'Gostaria de usar o microfone para preencher este campo?',
           icon: Icons.mic,
         );
@@ -72,7 +73,7 @@ class _SpeechTextFieldState extends State<SpeechTextField> {
         if (!status.isGranted) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Permissão de microfone negada')),
+              SnackBar(content: Text(context.tr('Permissão de microfone negada'))),
             );
           }
           return;
@@ -128,7 +129,7 @@ class _SpeechTextFieldState extends State<SpeechTextField> {
               );
             });
           },
-          localeId: 'pt_BR',
+          localeId: context.lang.speechId,
         );
       }
     } else {
@@ -155,7 +156,7 @@ class _SpeechTextFieldState extends State<SpeechTextField> {
                 color: _isListening ? Colors.red : null,
               ),
               onPressed: _listen,
-              tooltip: 'Digitação por voz',
+              tooltip: context.tr('Digitação por voz'),
             ),
           ],
         ),

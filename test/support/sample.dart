@@ -6,6 +6,7 @@ Resume sampleResume({
   String templateId = 'modern',
   int primaryColor = 0xFF1E5EFF,
   bool full = true,
+  String language = 'pt',
 }) {
   return Resume(
     id: 'r1',
@@ -87,7 +88,7 @@ Resume sampleResume({
             Language(id: 'l2', name: 'Inglês', proficiency: LanguageProficiency.advanced),
           ]
         : const [],
-    style: ResumeStyle(templateId: templateId, primaryColor: primaryColor),
+    style: ResumeStyle(templateId: templateId, primaryColor: primaryColor, language: language),
     createdAt: DateTime(2026, 11, 1),
     updatedAt: DateTime(2026, 12, 3),
   );

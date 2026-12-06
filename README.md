@@ -33,6 +33,16 @@ Se não houver anúncio disponível, o PDF é entregue mesmo assim.
 
 ---
 
+## Idiomas
+
+O app fala **português, inglês e espanhol**. Segue o idioma do celular; o botão de globo (tela inicial e passo a passo) deixa escolher outro.
+O PDF tem o próprio idioma (Personalizar → *Idioma do currículo*), começando pelo idioma do app na criação.
+
+- O texto-fonte é o português: `context.tr('texto em português', {'arg': valor})`. Sem tradução, cai no português.
+- Traduções em `tool/tr_data.py`; depois rode `python3 tool/gerar_traducoes.py` (gera `lib/core/l10n/translations_*.dart`).
+- `test/core/l10n_test.dart` falha se uma chave usada no código não tiver tradução.
+- Capturas em inglês/espanhol: `SHOTS_DIR=<pasta> flutter test test/shots/idiomas_test.dart`.
+
 ## Tecnologias
 
 | Camada | Stack |

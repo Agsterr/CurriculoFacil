@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -63,7 +64,7 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
       initialDate: initialDate,
       firstDate: firstDate,
       lastDate: now,
-      locale: const Locale('pt', 'BR'),
+      locale: context.lang.locale,
     );
 
     if (picked != null) {
@@ -81,25 +82,25 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
     if (_formKey.currentState!.validate()) {
       if (_startDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Selecione a data de início')),
+          SnackBar(content: Text(context.tr('Selecione a data de início'))),
         );
         return;
       }
 
       if (!_isCurrent && _endDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'Selecione a data de término ou marque "Trabalho aqui atualmente"')),
+                  context.tr('Selecione a data de término ou marque "Trabalho aqui atualmente"'))),
         );
         return;
       }
 
       if (!_isCurrent && _endDate != null && _startDate!.isAfter(_endDate!)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text(
-                  'A data de início não pode ser posterior à data de término')),
+                  context.tr('A data de início não pode ser posterior à data de término'))),
         );
         return;
       }
@@ -125,8 +126,8 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
     }
   }
 
-  String _formatDate(DateTime? date) {
-    if (date == null) return 'Selecionar';
+  String _formatDate(BuildContext context, DateTime? date) {
+    if (date == null) return context.tr('Selecionar');
     return DateFormat('dd/MM/yyyy').format(date);
   }
 
@@ -136,7 +137,7 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar Experiência' : 'Nova Experiência'),
+        title: Text(isEditing ? context.tr('Editar Experiência') : context.tr('Nova Experiência')),
       ),
       body: Form(
         key: _formKey,
@@ -144,46 +145,46 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             FormSectionCard(
-              title: 'Cargo e empresa',
+              title: context.tr('Cargo e empresa'),
               icon: Icons.work_outline,
               children: [
                 SpeechTextField(
                   controller: _roleController,
-                  labelText: 'Cargo *',
-                  hintText: 'Ex: Assistente Administrativo',
+                  labelText: context.tr('Cargo *'),
+                  hintText: context.tr('Ex: Assistente Administrativo'),
                   prefixIcon: Icons.badge_outlined,
                   validator: (v) =>
-                      v?.isEmpty == true ? 'Informe o cargo' : null,
+                      v?.isEmpty == true ? context.tr('Informe o cargo') : null,
                 ),
                 const SizedBox(height: 16),
                 SpeechTextField(
                   controller: _companyController,
-                  labelText: 'Empresa *',
+                  labelText: context.tr('Empresa *'),
                   prefixIcon: Icons.business_outlined,
                   validator: (v) =>
-                      v?.isEmpty == true ? 'Informe a empresa' : null,
+                      v?.isEmpty == true ? context.tr('Informe a empresa') : null,
                 ),
               ],
             ),
             const SizedBox(height: 16),
             FormSectionCard(
-              title: 'Período',
+              title: context.tr('Período'),
               icon: Icons.date_range_outlined,
               children: [
                 Row(
                   children: [
                     Expanded(
                       child: DateField(
-                        label: 'Início *',
-                        value: _formatDate(_startDate),
+                        label: context.tr('Início *'),
+                        value: _formatDate(context, _startDate),
                         onTap: () => _pickDate(true),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: DateField(
-                        label: 'Término',
-                        value: _isCurrent ? 'Atual' : _formatDate(_endDate),
+                        label: context.tr('Término'),
+                        value: _isCurrent ? context.tr('Atual') : _formatDate(context, _endDate),
                         enabled: !_isCurrent,
                         onTap: () => _pickDate(false),
                       ),
@@ -193,7 +194,7 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
                 const SizedBox(height: 4),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Trabalho aqui atualmente'),
+                  title: Text(context.tr('Trabalho aqui atualmente')),
                   value: _isCurrent,
                   onChanged: (val) {
                     setState(() {
@@ -206,16 +207,16 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
             ),
             const SizedBox(height: 16),
             FormSectionCard(
-              title: 'Atividades',
+              title: context.tr('Atividades'),
               icon: Icons.notes_outlined,
               children: [
                 SpeechTextField(
                   controller: _descriptionController,
-                  labelText: 'Descrição das atividades *',
-                  hintText: 'Principais responsabilidades e resultados',
+                  labelText: context.tr('Descrição das atividades *'),
+                  hintText: context.tr('Principais responsabilidades e resultados'),
                   prefixIcon: Icons.description_outlined,
                   validator: (v) =>
-                      v?.isEmpty == true ? 'Descreva suas atividades' : null,
+                      v?.isEmpty == true ? context.tr('Descreva suas atividades') : null,
                   suffixAction: OCRButton(
                     onTextRecognized: (text) {
                       if (text.isNotEmpty) {
@@ -236,7 +237,7 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
           onPressed: _save,
           icon: const Icon(Icons.check),
           label:
-              Text(isEditing ? 'Salvar Alterações' : 'Adicionar Experiência'),
+              Text(isEditing ? context.tr('Salvar Alterações') : context.tr('Adicionar Experiência')),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../../../services/curriculo_service.dart';
 import '../../../../shared/widgets/speech_text_field.dart';
 import '../../domain/services/ats_analyzer.dart';
 import '../../domain/services/guided_helpers.dart';
+import '../../../../shared/widgets/language_button.dart';
 import '../widgets/ats_widgets.dart';
 import '../widgets/template_thumbnail.dart';
 
@@ -162,7 +164,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   }
 
   bool _fail(String message) {
-    setState(() => _error = message);
+    setState(() => _error = context.tr(message));
     return false;
   }
 
@@ -270,7 +272,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     _n.addEducation(Education(
       id: const Uuid().v4(),
       institution: _school.text.trim(),
-      degree: _eduLevel!,
+      degree: context.tr(_eduLevel!),
       fieldOfStudy: course.isEmpty ? null : course,
       startDate: DateTime(_eduStartYear),
       endDate: _eduCurrent ? null : DateTime(_eduEndYear, 12),
@@ -305,7 +307,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   }
 
   void _saveLanguage(LanguageProficiency level) {
-    final name = _langName == 'Outro' ? _otherLang.text.trim() : (_langName ?? '');
+    final name = _langName == 'Outro' ? _otherLang.text.trim() : context.tr(_langName ?? '');
     if (name.isEmpty) {
       _fail('Toque no idioma ou escreva qual é.');
       return;
@@ -329,7 +331,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   void _writeSummaryForMe() {
     final r = ref.read(currentCurriculoServiceProvider)!;
     setState(() {
-      _summary.text = GuidedHelpers.draftSummary(r);
+      _summary.text = GuidedHelpers.draftSummary(r, lang: context.lang);
       _error = null;
     });
   }
@@ -356,7 +358,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         body: Center(
           child: FilledButton(
             onPressed: () => context.go('/'),
-            child: const Text('Voltar ao início'),
+            child: Text(context.tr('Voltar ao início')),
           ),
         ),
       );
@@ -372,7 +374,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Voltar',
+            tooltip: context.tr('Voltar'),
             iconSize: 30,
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: _back,
@@ -380,14 +382,15 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           title: Text(
             _step == GuideStep.welcome || _step == GuideStep.done
                 ? 'Currículo Fácil'
-                : 'Passo $n de $_totalSteps',
+                : context.tr('Passo {n} de {total}', {'n': n, 'total': _totalSteps}),
             style: theme.textTheme.titleMedium,
           ),
           actions: [
+            const LanguageButton(),
             TextButton.icon(
               onPressed: () => context.go('/'),
               icon: const Icon(Icons.close_rounded),
-              label: const Text('Sair'),
+              label: Text(context.tr('Sair')),
             ),
           ],
           bottom: PreferredSize(
@@ -427,8 +430,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     return switch (_step) {
       GuideStep.welcome => _welcome(),
       GuideStep.name => _textStep(
-          tip: 'Escreva do jeito que você quer que apareça no currículo.',
-          title: 'Qual é o seu nome completo?',
+          tip: context.tr('Escreva do jeito que você quer que apareça no currículo.'),
+          title: context.tr('Qual é o seu nome completo?'),
           fields: [
             _field(_name, 'Nome e sobrenome',
                 icon: Icons.person_outline,
@@ -439,8 +442,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           onNext: _saveName,
         ),
       GuideStep.headline => _textStep(
-          tip: 'Os robôs das empresas comparam isso com o nome da vaga.',
-          title: 'Que tipo de trabalho você procura?',
+          tip: context.tr('Os robôs das empresas comparam isso com o nome da vaga.'),
+          title: context.tr('Que tipo de trabalho você procura?'),
           fields: [
             _field(_headline, 'Ex.: Auxiliar administrativo',
                 icon: Icons.work_outline,
@@ -459,8 +462,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           onNext: _saveHeadline,
         ),
       GuideStep.contact => _textStep(
-          tip: 'É por aqui que as empresas vão te chamar.',
-          title: 'Como as empresas falam com você?',
+          tip: context.tr('É por aqui que as empresas vão te chamar.'),
+          title: context.tr('Como as empresas falam com você?'),
           fields: [
             _field(_phone, 'Telefone com DDD',
                 icon: Icons.phone_outlined, keyboard: TextInputType.phone, mic: false),
@@ -474,8 +477,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           onNext: _saveContact,
         ),
       GuideStep.city => _textStep(
-          tip: 'Só a cidade. Não precisa escrever o endereço da sua casa.',
-          title: 'Em qual cidade você mora?',
+          tip: context.tr('Só a cidade. Não precisa escrever o endereço da sua casa.'),
+          title: context.tr('Em qual cidade você mora?'),
           fields: [
             _field(_city, 'Cidade',
                 icon: Icons.location_city_outlined, caps: TextCapitalization.words),
@@ -489,8 +492,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           onNext: _saveCity,
         ),
       GuideStep.hasExperience => _choiceStep(
-          tip: 'Pode ser carteira assinada, bico, estágio ou trabalho voluntário.',
-          title: 'Você já trabalhou antes?',
+          tip: context.tr('Pode ser carteira assinada, bico, estágio ou trabalho voluntário.'),
+          title: context.tr('Você já trabalhou antes?'),
           choices: [
             _Choice('Sim, já trabalhei', Icons.thumb_up_alt_outlined, _startExperience),
             _Choice(
@@ -499,9 +502,12 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         ),
       GuideStep.experienceForm => _experienceForm(),
       GuideStep.moreExperience => _choiceStep(
-          tip: 'Você já adicionou ${r.experiences.length} '
-              '${r.experiences.length == 1 ? 'trabalho' : 'trabalhos'}.',
-          title: 'Quer adicionar outro trabalho?',
+          tip: context.tr(
+              r.experiences.length == 1
+                  ? 'Você já adicionou {n} trabalho.'
+                  : 'Você já adicionou {n} trabalhos.',
+              {'n': r.experiences.length}),
+          title: context.tr('Quer adicionar outro trabalho?'),
           choices: [
             _Choice('Sim, adicionar outro', Icons.add_circle_outline, _startExperience),
             _Choice('Não, já está bom', Icons.check_circle_outline, () => _go(GuideStep.education)),
@@ -510,8 +516,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       GuideStep.education => _educationForm(),
       GuideStep.skills => _skillsStep(r),
       GuideStep.hasLanguage => _choiceStep(
-          tip: 'Inglês, espanhol... Isso é um ponto a mais no currículo.',
-          title: 'Você fala outro idioma?',
+          tip: context.tr('Inglês, espanhol... Isso é um ponto a mais no currículo.'),
+          title: context.tr('Você fala outro idioma?'),
           choices: [
             _Choice('Sim, falo', Icons.translate, () => _go(GuideStep.languageForm)),
             _Choice('Não', Icons.skip_next_outlined, () => _go(GuideStep.summary)),
@@ -519,8 +525,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         ),
       GuideStep.languageForm => _languageForm(),
       GuideStep.moreLanguage => _choiceStep(
-          tip: 'Idioma adicionado.',
-          title: 'Quer adicionar mais um idioma?',
+          tip: context.tr('Idioma adicionado.'),
+          title: context.tr('Quer adicionar mais um idioma?'),
           choices: [
             _Choice('Sim', Icons.add_circle_outline, () => _go(GuideStep.languageForm)),
             _Choice('Não, continuar', Icons.arrow_forward_rounded, () => _go(GuideStep.summary)),
@@ -594,7 +600,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                       children: [
                         Flexible(
                           child: Text(
-                            nextLabel ?? 'Continuar',
+                            nextLabel ?? context.tr('Continuar'),
                             textAlign: TextAlign.center,
                             maxLines: 2,
                           ),
@@ -610,7 +616,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                     onPressed: onSkip,
                     style: TextButton.styleFrom(
                         minimumSize: const Size.fromHeight(52), textStyle: _bt(context, 18)),
-                    child: Text(skipLabel ?? 'Pular esta pergunta'),
+                    child: Text(skipLabel ?? context.tr('Pular esta pergunta')),
                   ),
               ],
             ),
@@ -633,7 +639,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     final field = mic && maxLines == 1 && keyboard == null
         ? SpeechTextField(
             controller: c,
-            labelText: label,
+            labelText: context.tr(label),
             prefixIcon: icon,
             onSubmitted: onDone == null ? null : (_) => onDone(),
           )
@@ -647,7 +653,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             style: const TextStyle(fontSize: 22),
             onSubmitted: onDone == null ? null : (_) => onDone(),
             decoration: InputDecoration(
-              labelText: label,
+              labelText: context.tr(label),
               prefixIcon: icon == null ? null : Icon(icon, size: 28),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               alignLabelWithHint: maxLines > 1,
@@ -674,7 +680,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       children: [
         ...fields,
         if (chips != null) ...[
-          const Text('Ou toque em uma sugestão:', style: TextStyle(fontSize: 18)),
+          Text(context.tr('Ou toque em uma sugestão:'), style: TextStyle(fontSize: 18)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 10,
@@ -682,9 +688,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             children: [
               for (final c in chips)
                 ActionChip(
-                  label: Text(c, style: const TextStyle(fontSize: 18)),
+                  label: Text(context.tr(c), style: const TextStyle(fontSize: 18)),
                   padding: const EdgeInsets.all(10),
-                  onPressed: () => onChip?.call(c),
+                  onPressed: () => onChip?.call(context.tr(c)),
                 ),
             ],
           ),
@@ -732,17 +738,17 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
               ),
               const SizedBox(height: 28),
               Text(
-                'Vamos montar seu currículo juntos!',
+                context.tr('Vamos montar seu currículo juntos!'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall
                     ?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
               ),
               const SizedBox(height: 18),
-              const _Bullet(Icons.looks_one_outlined, 'Eu faço uma pergunta de cada vez.'),
-              const _Bullet(
+              _Bullet(Icons.looks_one_outlined, 'Eu faço uma pergunta de cada vez.'),
+              _Bullet(
                   Icons.touch_app_outlined, 'Você responde e toca no botão grande para continuar.'),
-              const _Bullet(Icons.mic_none, 'Não gosta de digitar? Toque no microfone e fale.'),
-              const _Bullet(
+              _Bullet(Icons.mic_none, 'Não gosta de digitar? Toque no microfone e fale.'),
+              _Bullet(
                   Icons.save_outlined, 'Tudo é salvo sozinho. Pode parar e voltar depois.'),
             ],
           ),
@@ -755,7 +761,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
               textStyle: _bt(context, 24, FontWeight.w800),
             ),
             onPressed: () => _go(GuideStep.name),
-            child: const Text('Vamos começar'),
+            child: Text(context.tr('Vamos começar')),
           ),
         ),
       ],
@@ -766,16 +772,16 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
 
   Widget _experienceForm() {
     return _frame(
-      tip: 'Comece pelo trabalho mais recente. Pode adicionar outros depois.',
-      title: 'Conte sobre esse trabalho',
-      nextLabel: 'Salvar trabalho',
+      tip: context.tr('Comece pelo trabalho mais recente. Pode adicionar outros depois.'),
+      title: context.tr('Conte sobre esse trabalho'),
+      nextLabel: context.tr('Salvar trabalho'),
       onNext: _saveExperience,
       children: [
         _field(_company, 'Nome da empresa',
             icon: Icons.business_outlined, caps: TextCapitalization.words),
         _field(_role, 'Seu cargo ou função',
             icon: Icons.badge_outlined, caps: TextCapitalization.sentences),
-        const _Label('Quando você começou?'),
+        _Label('Quando você começou?'),
         _MonthYear(
           month: _expStartMonth,
           year: _expStartYear,
@@ -787,12 +793,12 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Trabalho aqui até hoje', style: TextStyle(fontSize: 20)),
+          title: Text(context.tr('Trabalho aqui até hoje'), style: TextStyle(fontSize: 20)),
           value: _expCurrent,
           onChanged: (v) => setState(() => _expCurrent = v),
         ),
         if (!_expCurrent) ...[
-          const _Label('Quando você saiu?'),
+          _Label('Quando você saiu?'),
           _MonthYear(
             month: _expEndMonth,
             year: _expEndYear,
@@ -805,9 +811,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         const SizedBox(height: 18),
         _field(_desc, 'O que você fazia? (uma coisa por linha)',
             icon: Icons.notes, caps: TextCapitalization.sentences, maxLines: 5, mic: false),
-        const Text(
-          'Ex.: Atendia clientes no balcão\nOrganizava o estoque',
-          style: TextStyle(fontSize: 16, color: Colors.black54),
+        Text(
+          context.tr('Ex.: Atendia clientes no balcão\nOrganizava o estoque'),
+          style: const TextStyle(fontSize: 16, color: Colors.black54),
         ),
       ],
     );
@@ -824,11 +830,11 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     final needsCourse =
         _eduLevel == 'Curso Técnico' || _eduLevel == 'Graduação' || _eduLevel == 'Pós-graduação';
     return _frame(
-      tip: 'Mesmo que seja o ensino médio, coloque. As empresas pedem.',
-      title: 'Até onde você estudou?',
+      tip: context.tr('Mesmo que seja o ensino médio, coloque. As empresas pedem.'),
+      title: context.tr('Até onde você estudou?'),
       onNext: _saveEducation,
       onSkip: () => _go(GuideStep.skills),
-      skipLabel: 'Pular esta pergunta',
+      skipLabel: context.tr('Pular esta pergunta'),
       children: [
         Wrap(
           spacing: 10,
@@ -836,7 +842,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           children: [
             for (final l in levels)
               ChoiceChip(
-                label: Text(l, style: const TextStyle(fontSize: 19)),
+                label: Text(context.tr(l), style: const TextStyle(fontSize: 19)),
                 padding: const EdgeInsets.all(12),
                 selected: _eduLevel == l,
                 onSelected: (_) => setState(() {
@@ -852,7 +858,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         if (needsCourse)
           _field(_course, 'Qual curso?',
               icon: Icons.menu_book_outlined, caps: TextCapitalization.words),
-        const _Label('Ano que começou'),
+        _Label('Ano que começou'),
         _YearDropdown(
           year: _eduStartYear,
           onChanged: (y) => setState(() => _eduStartYear = y),
@@ -860,12 +866,12 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Ainda estou estudando', style: TextStyle(fontSize: 20)),
+          title: Text(context.tr('Ainda estou estudando'), style: TextStyle(fontSize: 20)),
           value: _eduCurrent,
           onChanged: (v) => setState(() => _eduCurrent = v),
         ),
         if (!_eduCurrent) ...[
-          const _Label('Ano que terminou'),
+          _Label('Ano que terminou'),
           _YearDropdown(
             year: _eduEndYear,
             onChanged: (y) => setState(() => _eduEndYear = y),
@@ -877,15 +883,15 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
 
   Widget _skillsStep(Resume r) {
     return _frame(
-      tip: 'Toque nas que combinam com você. Toque de novo para tirar.',
-      title: 'O que você sabe fazer bem?',
+      tip: context.tr('Toque nas que combinam com você. Toque de novo para tirar.'),
+      title: context.tr('O que você sabe fazer bem?'),
       onNext: () => _go(GuideStep.hasLanguage),
       children: [
         Wrap(
           spacing: 10,
           runSpacing: 10,
           children: [
-            for (final s in {...GuidedHelpers.skillSuggestions, ...r.skills.map((e) => e.name)})
+            for (final s in {...GuidedHelpers.skillSuggestions.map(context.tr), ...r.skills.map((e) => e.name)})
               FilterChip(
                 label: Text(s, style: const TextStyle(fontSize: 19)),
                 padding: const EdgeInsets.all(12),
@@ -909,15 +915,15 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _addTypedSkill(),
-                decoration: const InputDecoration(
-                  labelText: 'Outra habilidade',
+                decoration: InputDecoration(
+                  labelText: context.tr('Outra habilidade'),
                   contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 ),
               ),
             ),
             const SizedBox(width: 10),
             IconButton.filled(
-              tooltip: 'Adicionar',
+              tooltip: context.tr('Adicionar'),
               iconSize: 32,
               style: IconButton.styleFrom(minimumSize: const Size(64, 64)),
               onPressed: _addTypedSkill,
@@ -938,8 +944,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       'Fluente': LanguageProficiency.fluent,
     };
     return _frame(
-      tip: 'Primeiro escolha o idioma. Depois toque no seu nível.',
-      title: 'Qual idioma você fala?',
+      tip: context.tr('Primeiro escolha o idioma. Depois toque no seu nível.'),
+      title: context.tr('Qual idioma você fala?'),
       children: [
         Wrap(
           spacing: 10,
@@ -947,7 +953,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           children: [
             for (final n in names)
               ChoiceChip(
-                label: Text(n, style: const TextStyle(fontSize: 20)),
+                label: Text(context.tr(n), style: const TextStyle(fontSize: 20)),
                 padding: const EdgeInsets.all(12),
                 selected: _langName == n,
                 onSelected: (_) => setState(() {
@@ -962,7 +968,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           _field(_otherLang, 'Qual idioma?', icon: Icons.translate, caps: TextCapitalization.words),
         ],
         const SizedBox(height: 22),
-        const _Label('Qual é o seu nível? (toque para salvar)'),
+        _Label('Qual é o seu nível? (toque para salvar)'),
         for (final e in levels.entries)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -972,14 +978,14 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                 textStyle: _bt(context, 21, FontWeight.w700),
               ),
               onPressed: () => _saveLanguage(e.value),
-              child: Text(e.key),
+              child: Text(context.tr(e.key)),
             ),
           ),
         TextButton(
           onPressed: () => _go(GuideStep.summary),
           style: TextButton.styleFrom(
               minimumSize: const Size.fromHeight(52), textStyle: _bt(context, 18)),
-          child: const Text('Cancelar e continuar'),
+          child: Text(context.tr('Cancelar e continuar')),
         ),
       ],
     );
@@ -987,14 +993,14 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
 
   Widget _summaryStep() {
     return _frame(
-      tip: 'É um parágrafo curto sobre você. O botão abaixo escreve um para você.',
-      title: 'Quer um resumo sobre você?',
-      nextLabel: 'Continuar',
+      tip: context.tr('É um parágrafo curto sobre você. O botão abaixo escreve um para você.'),
+      title: context.tr('Quer um resumo sobre você?'),
+      nextLabel: context.tr('Continuar'),
       onNext: _saveSummary,
       onSkip: () {
         _go(GuideStep.style);
       },
-      skipLabel: 'Pular esta pergunta',
+      skipLabel: context.tr('Pular esta pergunta'),
       children: [
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
@@ -1003,12 +1009,12 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           ),
           onPressed: _writeSummaryForMe,
           icon: const Icon(Icons.auto_awesome, size: 28),
-          label: const Text('Escrever para mim'),
+          label: Text(context.tr('Escrever para mim')),
         ),
         const SizedBox(height: 18),
         _field(_summary, 'Seu resumo',
             icon: Icons.flag_outlined, caps: TextCapitalization.sentences, maxLines: 6, mic: false),
-        const Text('Você pode mudar o texto como quiser.', style: TextStyle(fontSize: 17)),
+        Text(context.tr('Você pode mudar o texto como quiser.'), style: TextStyle(fontSize: 17)),
       ],
     );
   }
@@ -1016,9 +1022,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   Widget _styleStep(Resume r) {
     final info = TemplateCatalog.byId(r.style.templateId);
     return _frame(
-      tip: 'Deslize para o lado e toque no modelo que você mais gostou.',
-      title: 'Escolha o modelo do currículo',
-      nextLabel: 'Ver meu currículo',
+      tip: context.tr('Deslize para o lado e toque no modelo que você mais gostou.'),
+      title: context.tr('Escolha o modelo do currículo'),
+      nextLabel: context.tr('Ver meu currículo'),
       onNext: () => _go(GuideStep.done),
       children: [
         TemplatePicker(
@@ -1040,7 +1046,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '${info.name}: ${info.description}',
+                '${context.tr(info.name)}: ${context.tr(info.description)}',
                 style: const TextStyle(fontSize: 18, height: 1.3),
               ),
             ),
@@ -1048,9 +1054,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         ),
         if (info.atsFriendly) ...[
           const SizedBox(height: 8),
-          const Text(
-            'Marcado com ATS = fácil de ser lido pelos sistemas das empresas.',
-            style: TextStyle(fontSize: 16),
+          Text(
+            context.tr('Marcado com ATS = fácil de ser lido pelos sistemas das empresas.'),
+            style: const TextStyle(fontSize: 16),
           ),
         ],
       ],
@@ -1059,7 +1065,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
 
   Widget _doneStep(Resume r) {
     final theme = Theme.of(context);
-    final report = AtsAnalyzer.analyze(r);
+    final report = AtsAnalyzer.analyze(r, lang: context.lang);
     return Column(
       children: [
         Expanded(
@@ -1079,7 +1085,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
               ),
               const SizedBox(height: 24),
               Text(
-                'Parabéns! Seu currículo está pronto.',
+                context.tr('Parabéns! Seu currículo está pronto.'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall
                     ?.copyWith(fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
@@ -1090,11 +1096,11 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                 onTap: () => AtsSheet.show(context, report),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Toque em "Ver e baixar" para conferir e salvar o PDF. '
-                'Um anúncio rápido abre antes do download.',
+              Text(
+                context.tr('Toque em "Ver e baixar" para conferir e salvar o PDF. '
+                    'Um anúncio rápido abre antes do download.'),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, height: 1.3),
+                style: const TextStyle(fontSize: 18, height: 1.3),
               ),
             ],
           ),
@@ -1111,7 +1117,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                 ),
                 onPressed: () => context.go('/preview'),
                 icon: const Icon(Icons.picture_as_pdf_outlined, size: 30),
-                label: const Text('Ver e baixar'),
+                label: Text(context.tr('Ver e baixar')),
               ),
               const SizedBox(height: 10),
               OutlinedButton(
@@ -1120,7 +1126,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                   textStyle: _bt(context, 19),
                 ),
                 onPressed: () => context.go('/edit'),
-                child: const Text('Revisar ou mudar'),
+                child: Text(context.tr('Revisar ou mudar')),
               ),
             ],
           ),
@@ -1168,7 +1174,7 @@ class _BigChoice extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  choice.label,
+                  context.tr(choice.label),
                   style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: fg),
                 ),
               ),
@@ -1208,7 +1214,7 @@ class _TutorBubble extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                text,
+                context.tr(text),
                 style: TextStyle(
                   fontSize: 19,
                   height: 1.3,
@@ -1258,7 +1264,7 @@ class _ErrorBox extends StatelessWidget {
 class _Bullet extends StatelessWidget {
   final IconData icon;
   final String text;
-  const _Bullet(this.icon, this.text);
+  _Bullet(this.icon, this.text);
 
   @override
   Widget build(BuildContext context) {
@@ -1269,7 +1275,7 @@ class _Bullet extends StatelessWidget {
           Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(text, style: const TextStyle(fontSize: 20, height: 1.3)),
+            child: Text(context.tr(text), style: const TextStyle(fontSize: 20, height: 1.3)),
           ),
         ],
       ),
@@ -1279,12 +1285,12 @@ class _Bullet extends StatelessWidget {
 
 class _Label extends StatelessWidget {
   final String text;
-  const _Label(this.text);
+  _Label(this.text);
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        child: Text(context.tr(text), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
       );
 }
 
@@ -1310,7 +1316,7 @@ class _MonthYear extends StatelessWidget {
             isExpanded: true,
             style: _bt(context, 20, null, Theme.of(context).colorScheme.onSurface),
             items: [
-              for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text(_months[i - 1])),
+              for (var i = 1; i <= 12; i++) DropdownMenuItem(value: i, child: Text(context.tr(_months[i - 1]))),
             ],
             onChanged: (v) => onChanged(v ?? month, year),
           ),

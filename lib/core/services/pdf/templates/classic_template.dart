@@ -37,7 +37,7 @@ class ClassicTemplate implements ResumeTemplate {
 
     final contactParts = k.contacts(fullAddress: true);
 
-    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    final doc = pw.Document(title: '${c.lang.resumeWord} - ${c.name}', author: c.name);
     doc.addPage(
       pw.MultiPage(
         pageTheme: pw.PageTheme(
@@ -75,10 +75,10 @@ class ClassicTemplate implements ResumeTemplate {
             ]),
           ),
           if (c.objective.isNotEmpty) ...[
-            title('OBJETIVO PROFISSIONAL'),
+            title(k.tr('OBJETIVO PROFISSIONAL')),
             k.text(c.objective, size: 11, lineSpacing: 1.4, align: pw.TextAlign.justify),
           ],
-          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA PROFISSIONAL'),
+          if (c.experiences.isNotEmpty) title(k.tr('EXPERIÊNCIA PROFISSIONAL')),
           for (final e in c.experiences)
             k.draft(
               pw.Padding(
@@ -98,7 +98,7 @@ class ClassicTemplate implements ResumeTemplate {
               ),
               e.isConfirmed,
             ),
-          if (c.education.isNotEmpty) title('FORMAÇÃO ACADÊMICA'),
+          if (c.education.isNotEmpty) title(k.tr('FORMAÇÃO ACADÊMICA')),
           for (final e in c.education)
             k.draft(
               pw.Padding(
@@ -108,7 +108,7 @@ class ClassicTemplate implements ResumeTemplate {
                   children: [
                     pw.Row(children: [
                       pw.Expanded(
-                          child: k.text(ResumeContent.educationTitle(e), size: 11.5, bold: true)),
+                          child: k.text(c.educationTitle(e), size: 11.5, bold: true)),
                       k.text(c.educationPeriod(e), size: 10.5, color: PdfCtx.muted),
                     ]),
                     k.text(e.institution, size: 11, italic: true),
@@ -118,15 +118,15 @@ class ClassicTemplate implements ResumeTemplate {
               e.isConfirmed,
             ),
           if (c.skills.isNotEmpty) ...[
-            title('HABILIDADES'),
+            title(k.tr('HABILIDADES')),
             k.text(c.skills.map((s) => s.name.trim()).join('  •  '), size: 11, lineSpacing: 1.5),
           ],
           if (c.languages.isNotEmpty) ...[
-            title('IDIOMAS'),
+            title(k.tr('IDIOMAS')),
             k.text(
               c.languages
                   .map((l) =>
-                      '${l.name.trim()} — ${ResumeContent.levelLabel(l.proficiency).toLowerCase()}')
+                      '${l.name.trim()} — ${c.levelLabel(l.proficiency).toLowerCase()}')
                   .join('  •  '),
               size: 11,
             ),

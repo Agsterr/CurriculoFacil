@@ -71,7 +71,7 @@ class CurrentCurriculoService extends _$CurrentCurriculoService {
     _persistSession(resume.id);
   }
 
-  Future<void> createNew({String? title, String? templateId}) async {
+  Future<void> createNew({String? title, String? templateId, String language = 'pt'}) async {
     final newResume = Resume(
       id: const Uuid().v4(),
       title: title ?? 'Novo Currículo',
@@ -82,10 +82,11 @@ class CurrentCurriculoService extends _$CurrentCurriculoService {
         phone: '',
       ),
       style: templateId == null
-          ? const ResumeStyle()
+          ? ResumeStyle(language: language)
           : ResumeStyle(
               templateId: templateId,
               primaryColor: TemplateCatalog.byId(templateId).suggestedColor,
+              language: language,
             ),
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),

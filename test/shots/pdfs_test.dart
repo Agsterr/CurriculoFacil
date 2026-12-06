@@ -9,13 +9,17 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final ids = Platform.environment['TEMPLATES']?.split(',') ??
       ['ats', 'modern', 'executive', 'creative', 'classic', 'minimalist'];
-  for (final id in ids) {
-    test('pdf $id', () async {
-      final bytes = await PdfGeneratorService()
-          .generate(sampleResume(templateId: id), format: PdfPageFormat.a4);
-      final f = File('$shotsDir/pdf_$id.pdf');
-      await f.create(recursive: true);
-      await f.writeAsBytes(bytes);
-    });
+  for (final lang in (Platform.environment['LANGS'] ?? 'pt').split(',')) {
+    for (final id in ids) {
+      test('pdf $id $lang', () async {
+        final bytes = await PdfGeneratorService().generate(
+            sampleResume(templateId: id, language: lang),
+            format: PdfPageFormat.a4);
+        final f =
+            File('$shotsDir/pdf_${id}${lang == 'pt' ? '' : '_$lang'}.pdf');
+        await f.create(recursive: true);
+        await f.writeAsBytes(bytes);
+      });
+    }
   }
 }

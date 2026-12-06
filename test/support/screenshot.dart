@@ -1,3 +1,5 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -36,6 +38,7 @@ Future<void> shot(
   Size size = const Size(390, 844),
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
+  AppLang lang = AppLang.pt,
   Future<void> Function(WidgetTester)? after,
 }) async {
   tester.view.physicalSize = size * 2;
@@ -49,6 +52,9 @@ Future<void> shot(
         key: key,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
+          locale: lang.locale,
+          supportedLocales: [for (final l in AppLang.values) l.locale],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,

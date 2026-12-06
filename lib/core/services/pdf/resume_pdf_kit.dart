@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../../../models/curriculo_model.dart';
+import '../../l10n/tr.dart';
 
 /// Fontes embutidas (Roboto e Liberation Serif): acentos e travessões saem
 /// certos e o texto continua selecionável, que é o que os ATS precisam.
@@ -44,9 +45,12 @@ class PdfFonts {
 
 /// Dados do currículo já tratados para o PDF (ordem, datas, rótulos em português).
 class ResumeContent {
-  ResumeContent(this.resume);
+  ResumeContent(this.resume) : lang = AppLang.fromCode(resume.style.language);
 
   final Resume resume;
+
+  /// Idioma em que o PDF é escrito (rótulos, níveis, datas).
+  final AppLang lang;
 
   PersonalData get person => resume.personalData;
   String get name => person.fullName.trim();
@@ -120,9 +124,9 @@ class ResumeContent {
 
   static final _month = DateFormat('MM/yyyy');
 
-  static String period(DateTime start, DateTime? end, bool current, {String ongoing = 'Atual'}) {
+  String period(DateTime start, DateTime? end, bool current, {String ongoing = 'Atual'}) {
     final from = _month.format(start);
-    if (current) return '$from - $ongoing';
+    if (current) return '$from - ${trLang(lang, ongoing)}';
     if (end == null) return from;
     return '$from - ${_month.format(end)}';
   }
@@ -132,18 +136,20 @@ class ResumeContent {
   String educationPeriod(Education e) =>
       period(e.startDate, e.endDate, e.isCurrent, ongoing: 'Em andamento');
 
-  static String educationTitle(Education e) {
+  String educationTitle(Education e) {
     final field = e.fieldOfStudy?.trim() ?? '';
-    return field.isNotEmpty ? '${e.degree} em $field' : e.degree;
+    return field.isNotEmpty ? '${e.degree} ${trLang(lang, 'em')} $field' : e.degree;
   }
 
-  static String levelLabel(LanguageProficiency p) => switch (p) {
+  String levelLabel(LanguageProficiency p) => trLang(
+      lang,
+      switch (p) {
         LanguageProficiency.basic => 'Básico',
         LanguageProficiency.intermediate => 'Intermediário',
         LanguageProficiency.advanced => 'Avançado',
         LanguageProficiency.fluent => 'Fluente',
         LanguageProficiency.native => 'Nativo',
-      };
+      });
 
   /// 1 a 5
   static int levelDots(LanguageProficiency p) => p.index + 1;
@@ -178,6 +184,9 @@ class PdfCtx {
   final PdfColor primary;
   final PdfColor secondary;
   final double scale;
+
+  /// Traduz um texto fixo do PDF para o idioma do currículo.
+  String tr(String pt) => trLang(c.lang, pt);
 
   Resume get r => resume;
   ResumeContent get c => content;
@@ -298,10 +307,10 @@ class PdfCtx {
       if (c.person.email.trim().isNotEmpty)
         (label: 'E-mail', value: c.person.email.trim(), isLink: false),
       if (c.person.phone.trim().isNotEmpty)
-        (label: 'Telefone', value: c.person.phone.trim(), isLink: false),
-      if (place.isNotEmpty) (label: 'Local', value: place, isLink: false),
+        (label: tr('Telefone'), value: c.person.phone.trim(), isLink: false),
+      if (place.isNotEmpty) (label: tr('Local'), value: place, isLink: false),
       if (c.linkedin != null) (label: 'LinkedIn', value: c.linkedin!, isLink: true),
-      if (c.portfolio != null) (label: 'Portfólio', value: c.portfolio!, isLink: true),
+      if (c.portfolio != null) (label: tr('Portfólio'), value: c.portfolio!, isLink: true),
     ];
   }
 

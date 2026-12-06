@@ -50,7 +50,7 @@ class CreativeTemplate implements ResumeTemplate {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               pw.Center(child: k.avatar(sw * 0.58, initials: true)),
-              sideTitle('CONTATO'),
+              sideTitle(k.tr('CONTATO')),
               for (final item in k.contacts())
                 pw.Padding(
                   padding: const pw.EdgeInsets.only(bottom: 8),
@@ -65,7 +65,7 @@ class CreativeTemplate implements ResumeTemplate {
                   ),
                 ),
               if (c.skills.isNotEmpty) ...[
-                sideTitle('HABILIDADES'),
+                sideTitle(k.tr('HABILIDADES')),
                 pw.Wrap(spacing: 4, runSpacing: 4, children: [
                   for (final s in c.skills)
                     k.draft(
@@ -84,7 +84,7 @@ class CreativeTemplate implements ResumeTemplate {
                 ]),
               ],
               if (c.languages.isNotEmpty) ...[
-                sideTitle('IDIOMAS'),
+                sideTitle(k.tr('IDIOMAS')),
                 for (final l in c.languages)
                   pw.Padding(
                     padding: const pw.EdgeInsets.only(bottom: 7),
@@ -97,7 +97,7 @@ class CreativeTemplate implements ResumeTemplate {
                           for (var i = 1; i <= 5; i++)
                             dot(filled: i <= ResumeContent.levelDots(l.proficiency)),
                           pw.SizedBox(width: 3),
-                          k.text(ResumeContent.levelLabel(l.proficiency),
+                          k.text(c.levelLabel(l.proficiency),
                               size: 8, color: PdfCtx.muted),
                         ]),
                       ],
@@ -159,7 +159,7 @@ class CreativeTemplate implements ResumeTemplate {
           confirmed,
         );
 
-    final doc = pw.Document(title: 'Currículo - ${c.name}', author: c.name);
+    final doc = pw.Document(title: '${c.lang.resumeWord} - ${c.name}', author: c.name);
     doc.addPage(
       pw.MultiPage(
         pageTheme: pw.PageTheme(
@@ -192,10 +192,10 @@ class CreativeTemplate implements ResumeTemplate {
           pw.SizedBox(height: 9),
           pw.Container(width: 46, height: 4, color: accent),
           if (c.objective.isNotEmpty) ...[
-            title('PERFIL'),
+            title(k.tr('PERFIL')),
             k.text(c.objective, size: 10, lineSpacing: 1.45),
           ],
-          if (c.experiences.isNotEmpty) title('EXPERIÊNCIA'),
+          if (c.experiences.isNotEmpty) title(k.tr('EXPERIÊNCIA')),
           for (final e in c.experiences)
             timeline([
               k.text(c.experiencePeriod(e),
@@ -206,13 +206,13 @@ class CreativeTemplate implements ResumeTemplate {
               pw.SizedBox(height: 3),
               k.description(e.description, size: 9.5),
             ], e.isConfirmed),
-          if (c.education.isNotEmpty) title('FORMAÇÃO'),
+          if (c.education.isNotEmpty) title(k.tr('FORMAÇÃO')),
           for (final e in c.education)
             timeline([
               k.text(c.educationPeriod(e),
                   size: 8.5, bold: true, color: accent, letterSpacing: 0.4),
               pw.SizedBox(height: 1),
-              k.text(ResumeContent.educationTitle(e), size: 11, bold: true),
+              k.text(c.educationTitle(e), size: 11, bold: true),
               k.text(e.institution, size: 10, italic: true, color: PdfCtx.muted),
             ], e.isConfirmed),
         ],

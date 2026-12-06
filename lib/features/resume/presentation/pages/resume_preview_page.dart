@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
+import '../../../../core/services/monetization_service.dart';
 import '../../../../core/services/pdf/pdf_generator_service.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../shared/widgets/app_ui.dart';
@@ -48,6 +49,10 @@ class ResumePreviewPage extends ConsumerWidget {
         canChangePageFormat: false, // Keep it standard for now
         allowPrinting: true,
         allowSharing: true,
+        onPrinted: (_) => AdsService.showInterstitial(
+            premium: ref.read(premiumProvider)),
+        onShared: (_) => AdsService.showInterstitial(
+            premium: ref.read(premiumProvider)),
         loadingWidget: const Center(child: CircularProgressIndicator()),
         pdfFileName: 'curriculo.pdf',
       ),

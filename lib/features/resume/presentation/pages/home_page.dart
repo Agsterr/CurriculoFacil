@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
+import '../../../../core/services/monetization_service.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/app_ui.dart';
 
 class HomePage extends ConsumerWidget {
@@ -37,6 +39,12 @@ class HomePage extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          if (!ref.watch(premiumProvider))
+            IconButton(
+              tooltip: 'Remover anúncios',
+              icon: const Icon(Icons.workspace_premium_outlined),
+              onPressed: () => _removeAds(context, ref),
+            ),
           IconButton(
             tooltip: 'Renomear',
             icon: const Icon(Icons.drive_file_rename_outline),
@@ -74,14 +82,56 @@ class HomePage extends ConsumerWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomActionBar(
-        child: FilledButton.icon(
-          onPressed: () => context.push('/preview'),
-          icon: const Icon(Icons.picture_as_pdf_outlined),
-          label: const Text('Visualizar e Exportar PDF'),
-        ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AdBanner(),
+          BottomActionBar(
+            child: FilledButton.icon(
+              onPressed: () => context.push('/preview'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('Visualizar e Exportar PDF'),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Future<void> _removeAds(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.workspace_premium_outlined),
+        title: const Text('Remover anúncios'),
+        content: const Text(
+          'Pagamento único para remover todos os anúncios do app, '
+          'para sempre. Se já comprou, toque em "Restaurar compra".',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, 'restore'),
+            child: const Text('Restaurar compra'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
+            onPressed: () => Navigator.pop(context, 'buy'),
+            child: const Text('Comprar'),
+          ),
+        ],
+      ),
+    );
+    final premium = ref.read(premiumProvider.notifier);
+    if (choice == 'buy') {
+      final error = await premium.buy();
+      if (error != null) messenger.showSnackBar(SnackBar(content: Text(error)));
+    } else if (choice == 'restore') {
+      await premium.restore();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Verificando compras anteriores...')),
+      );
+    }
   }
 
   List<_Section> _buildSections(Resume resume) {

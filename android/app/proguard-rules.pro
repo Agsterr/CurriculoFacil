@@ -36,3 +36,12 @@
 # Prevent R8 from complaining about missing Play Core classes (SplitInstall, etc.)
 # referenced by Flutter but not used if deferred components are not enabled.
 -dontwarn com.google.android.play.core.**
+
+# ML Kit (OCR): o R8 removia/renomeava componentes que o MlKitInitProvider monta por reflexão
+# e o app fechava ao abrir ("Unsatisfied dependency for component ... mlkit.vision.text").
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
+-keep class com.google.firebase.components.** { *; }
+-keep class com.google.android.odml.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod

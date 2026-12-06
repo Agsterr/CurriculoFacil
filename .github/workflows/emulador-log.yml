@@ -19,6 +19,11 @@ jobs:
         with:
           ref: main
 
+      - name: Aplica a correção do branch (regras do R8) sobre a main
+        run: |
+          git fetch origin ${{ github.ref_name }}
+          git checkout FETCH_HEAD -- android/app/proguard-rules.pro
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

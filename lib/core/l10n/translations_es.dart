@@ -3,8 +3,6 @@
 const Map<String, String> translationsEs = {
   'Revisão necessária': 'Requiere revisión',
   'Sem título': 'Sin título',
-  'Minimizar anúncio': 'Minimizar anuncio',
-  'Mostrar anúncio': 'Mostrar anuncio',
   'Remover anúncios': 'Quitar anuncios',
   'Idioma': 'Idioma',
   'Automático (idioma do celular)': 'Automático (idioma del teléfono)',

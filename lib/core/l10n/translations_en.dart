@@ -3,8 +3,6 @@
 const Map<String, String> translationsEn = {
   'Revisão necessária': 'Needs review',
   'Sem título': 'Untitled',
-  'Minimizar anúncio': 'Minimize ad',
-  'Mostrar anúncio': 'Show ad',
   'Remover anúncios': 'Remove ads',
   'Idioma': 'Language',
   'Automático (idioma do celular)': 'Automatic (phone language)',

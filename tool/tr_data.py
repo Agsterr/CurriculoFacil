@@ -2,8 +2,6 @@
 T = {
 'Revisão necessária': ('Needs review', 'Requiere revisión'),
 'Sem título': ('Untitled', 'Sin título'),
-'Minimizar anúncio': ('Minimize ad', 'Minimizar anuncio'),
-'Mostrar anúncio': ('Show ad', 'Mostrar anuncio'),
 'Remover anúncios': ('Remove ads', 'Quitar anuncios'),
 'Idioma': ('Language', 'Idioma'),
 'Automático (idioma do celular)': ('Automatic (phone language)', 'Automático (idioma del teléfono)'),

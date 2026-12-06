@@ -5,7 +5,7 @@ name: Emulador (log de queda)
 on:
   push:
     branches: ["ccr-*"]
-    paths: [".github/workflows/emulador-log.yml"]
+    paths: [".github/workflows/emulador-log.yml", "android/app/proguard-rules.pro"]
 
 permissions:
   contents: read

@@ -51,7 +51,7 @@ dependencies:
   google_mlkit_text_recognition: ^0.13.0
   
   # Monetization
-  google_mobile_ads: ^4.0.0
+  google_mobile_ads: ^9.2.0
   in_app_purchase: ^3.1.12
   pdf_render_maintained: ^1.6.1
   image: ^4.5.4

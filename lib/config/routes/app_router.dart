@@ -10,6 +10,7 @@ import '../../features/resume/presentation/pages/home_page.dart';
 import '../../features/resume/presentation/pages/resume_list_page.dart';
 import '../../features/resume/presentation/pages/language_list_page.dart';
 import '../../features/resume/presentation/pages/resume_import_page.dart';
+import '../../features/resume/presentation/pages/guided_flow_page.dart';
 
 part 'app_router.g.dart';
 
@@ -21,6 +22,10 @@ GoRouter router(RouterRef ref) {
       GoRoute(
         path: '/',
         builder: (context, state) => const ResumeListPage(),
+      ),
+      GoRoute(
+        path: '/guide',
+        builder: (context, state) => const GuidedFlowPage(),
       ),
       GoRoute(
         path: '/edit',

@@ -19,7 +19,7 @@ tasks.register("clean", Delete) {
 
 // Plugins antigos compilam contra um compileSdk menor do que o exigido por dependências novas (AAR metadata).
 subprojects {
-    afterEvaluate { p ->
+    if (project.name != "app") afterEvaluate { p ->
         if (p.hasProperty('android') && p.android.hasProperty('compileSdkVersion')) {
             p.android.compileSdkVersion 36
         }

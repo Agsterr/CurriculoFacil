@@ -51,3 +51,45 @@ Grátis, com um anúncio antes do download. Quer tirar os anúncios? Compra úni
 ## Pendências (ficam em issues do repositório)
 - Cadastrar anúncios, política de privacidade e o produto de compra única antes de publicar.
 - Trocar os IDs de teste do AdMob pelos reais.
+
+## Textos da ficha em inglês (en-US)
+
+**Nome (até 30):** Currículo Fácil: Resume Maker
+
+**Descrição curta (até 80):** Build your resume step by step and download it as a PDF. Easy for everyone.
+
+**Descrição completa:**
+Create a professional resume right on your phone, with no hassle. Currículo Fácil asks one question at a time, with big letters and buttons, and builds everything for you.
+
+• Guided step by step: answer and tap continue
+• Fill it in by voice: use the microphone instead of typing
+• 6 ready-made styles: ATS, Modern, Executive, Creative, Classic and Minimalist
+• ATS style: a simple layout that company screening systems read without errors
+• ATS score with tips to improve your resume
+• Import an old resume from a photo
+• Download as PDF, share or print
+• Works offline and your data stays on your phone
+
+Free, with one ad before the download. Want to remove the ads? One-time purchase, no subscription.
+
+## Textos da ficha em espanhol (es-419)
+
+**Nombre (hasta 30):** Currículo Fácil: Crear CV
+
+**Descripción corta (hasta 80):** Crea tu currículum paso a paso y descárgalo en PDF. Fácil para todos.
+
+**Descripción completa:**
+Crea un currículum profesional directo en tu celular, sin complicaciones. Currículo Fácil hace una pregunta a la vez, con letras y botones grandes, y arma todo por ti.
+
+• Paso a paso guiado: responde y toca continuar
+• Rellena hablando: usa el micrófono en lugar de escribir
+• 6 modelos listos: ATS, Moderno, Ejecutivo, Creativo, Clásico y Minimalista
+• Modelo ATS: diseño simple, leído sin errores por los sistemas de selección de las empresas
+• Nota ATS con consejos para mejorar tu currículum
+• Importa un currículum antiguo desde una foto
+• Descarga en PDF, comparte o imprime
+• Funciona sin internet y tus datos se quedan en tu celular
+
+Gratis, con un anuncio antes de la descarga. ¿Quieres quitar los anuncios? Compra única, sin suscripción.
+
+Las capturas en inglés y español están en `en/` y `es/` (gerar com o workflow "Imagens da Play (en/es)").

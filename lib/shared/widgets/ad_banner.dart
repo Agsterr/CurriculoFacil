@@ -5,8 +5,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../core/services/monetization_service.dart';
 import '../../core/services/premium/premium_service.dart';
 
-/// Banner pequeno do AdMob (320x50 dp, centralizado), sempre visível no rodapé.
-/// Some sozinho para usuários premium, fora do Android ou se o anúncio falhar.
+/// Banner adaptativo do AdMob (largura da tela). Some sozinho para usuários premium,
+/// fora do Android ou se o anúncio falhar.
 class AdBanner extends ConsumerStatefulWidget {
   const AdBanner({super.key});
 
@@ -24,12 +24,11 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     super.didChangeDependencies();
     if (_requested || !AdsConfig.supported) return;
     _requested = true;
-    _load();
+    _load(MediaQuery.of(context).size.width.truncate());
   }
 
-  Future<void> _load() async {
-    final size =
-        await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+  Future<void> _load(int width) async {
+    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted || size == null) return;
     final ad = BannerAd(
       adUnitId: AdsConfig.bannerId,
@@ -59,8 +58,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
   Widget build(BuildContext context) {
     final premium = ref.watch(premiumProvider).isPremium;
     final ad = _ad;
-    if (premium || !AdsConfig.supported) return const SizedBox.shrink();
-    if (ad == null || !_loaded) return const SizedBox.shrink();
+    if (premium || ad == null || !_loaded) return const SizedBox.shrink();
     return SafeArea(
       top: false,
       child: SizedBox(

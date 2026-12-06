@@ -452,6 +452,8 @@ mixin _$PersonalData {
   String get fullName => throw _privateConstructorUsedError;
   String get email => throw _privateConstructorUsedError;
   String get phone => throw _privateConstructorUsedError;
+  String? get headline =>
+      throw _privateConstructorUsedError; // Cargo / título profissional (ex.: Desenvolvedora Mobile)
   String? get address =>
       throw _privateConstructorUsedError; // Deprecated: use structured fields below
   String? get street => throw _privateConstructorUsedError;
@@ -486,6 +488,7 @@ abstract class $PersonalDataCopyWith<$Res> {
       {String fullName,
       String email,
       String phone,
+      String? headline,
       String? address,
       String? street,
       String? number,
@@ -518,6 +521,7 @@ class _$PersonalDataCopyWithImpl<$Res, $Val extends PersonalData>
     Object? fullName = null,
     Object? email = null,
     Object? phone = null,
+    Object? headline = freezed,
     Object? address = freezed,
     Object? street = freezed,
     Object? number = freezed,
@@ -544,6 +548,10 @@ class _$PersonalDataCopyWithImpl<$Res, $Val extends PersonalData>
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
               as String,
+      headline: freezed == headline
+          ? _value.headline
+          : headline // ignore: cast_nullable_to_non_nullable
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -608,6 +616,7 @@ abstract class _$$PersonalDataImplCopyWith<$Res>
       {String fullName,
       String email,
       String phone,
+      String? headline,
       String? address,
       String? street,
       String? number,
@@ -638,6 +647,7 @@ class __$$PersonalDataImplCopyWithImpl<$Res>
     Object? fullName = null,
     Object? email = null,
     Object? phone = null,
+    Object? headline = freezed,
     Object? address = freezed,
     Object? street = freezed,
     Object? number = freezed,
@@ -664,6 +674,10 @@ class __$$PersonalDataImplCopyWithImpl<$Res>
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
               as String,
+      headline: freezed == headline
+          ? _value.headline
+          : headline // ignore: cast_nullable_to_non_nullable
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -723,6 +737,7 @@ class _$PersonalDataImpl implements _PersonalData {
       {required this.fullName,
       required this.email,
       required this.phone,
+      this.headline,
       this.address,
       this.street,
       this.number,
@@ -745,6 +760,9 @@ class _$PersonalDataImpl implements _PersonalData {
   final String email;
   @override
   final String phone;
+  @override
+  final String? headline;
+// Cargo / título profissional (ex.: Desenvolvedora Mobile)
   @override
   final String? address;
 // Deprecated: use structured fields below
@@ -774,7 +792,7 @@ class _$PersonalDataImpl implements _PersonalData {
 
   @override
   String toString() {
-    return 'PersonalData(fullName: $fullName, email: $email, phone: $phone, address: $address, street: $street, number: $number, neighborhood: $neighborhood, city: $city, state: $state, zipCode: $zipCode, linkedinUrl: $linkedinUrl, portfolioUrl: $portfolioUrl, photoPath: $photoPath, oldResumePath: $oldResumePath, professionalObjective: $professionalObjective)';
+    return 'PersonalData(fullName: $fullName, email: $email, phone: $phone, headline: $headline, address: $address, street: $street, number: $number, neighborhood: $neighborhood, city: $city, state: $state, zipCode: $zipCode, linkedinUrl: $linkedinUrl, portfolioUrl: $portfolioUrl, photoPath: $photoPath, oldResumePath: $oldResumePath, professionalObjective: $professionalObjective)';
   }
 
   @override
@@ -786,6 +804,8 @@ class _$PersonalDataImpl implements _PersonalData {
                 other.fullName == fullName) &&
             (identical(other.email, email) || other.email == email) &&
             (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.headline, headline) ||
+                other.headline == headline) &&
             (identical(other.address, address) || other.address == address) &&
             (identical(other.street, street) || other.street == street) &&
             (identical(other.number, number) || other.number == number) &&
@@ -813,6 +833,7 @@ class _$PersonalDataImpl implements _PersonalData {
       fullName,
       email,
       phone,
+      headline,
       address,
       street,
       number,
@@ -847,6 +868,7 @@ abstract class _PersonalData implements PersonalData {
       {required final String fullName,
       required final String email,
       required final String phone,
+      final String? headline,
       final String? address,
       final String? street,
       final String? number,
@@ -869,6 +891,9 @@ abstract class _PersonalData implements PersonalData {
   String get email;
   @override
   String get phone;
+  @override
+  String?
+      get headline; // Cargo / título profissional (ex.: Desenvolvedora Mobile)
   @override
   String? get address; // Deprecated: use structured fields below
   @override
@@ -1938,6 +1963,7 @@ mixin _$ResumeStyle {
   double get textScale => throw _privateConstructorUsedError;
   bool get showPhoto => throw _privateConstructorUsedError;
   String get fontFamily => throw _privateConstructorUsedError;
+  String get language => throw _privateConstructorUsedError;
 
   /// Serializes this ResumeStyle to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -1962,7 +1988,8 @@ abstract class $ResumeStyleCopyWith<$Res> {
       String frameType,
       double textScale,
       bool showPhoto,
-      String fontFamily});
+      String fontFamily,
+      String language});
 }
 
 /// @nodoc
@@ -1987,6 +2014,7 @@ class _$ResumeStyleCopyWithImpl<$Res, $Val extends ResumeStyle>
     Object? textScale = null,
     Object? showPhoto = null,
     Object? fontFamily = null,
+    Object? language = null,
   }) {
     return _then(_value.copyWith(
       templateId: null == templateId
@@ -2017,6 +2045,10 @@ class _$ResumeStyleCopyWithImpl<$Res, $Val extends ResumeStyle>
           ? _value.fontFamily
           : fontFamily // ignore: cast_nullable_to_non_nullable
               as String,
+      language: null == language
+          ? _value.language
+          : language // ignore: cast_nullable_to_non_nullable
+              as String,
     ) as $Val);
   }
 }
@@ -2036,7 +2068,8 @@ abstract class _$$ResumeStyleImplCopyWith<$Res>
       String frameType,
       double textScale,
       bool showPhoto,
-      String fontFamily});
+      String fontFamily,
+      String language});
 }
 
 /// @nodoc
@@ -2059,6 +2092,7 @@ class __$$ResumeStyleImplCopyWithImpl<$Res>
     Object? textScale = null,
     Object? showPhoto = null,
     Object? fontFamily = null,
+    Object? language = null,
   }) {
     return _then(_$ResumeStyleImpl(
       templateId: null == templateId
@@ -2089,6 +2123,10 @@ class __$$ResumeStyleImplCopyWithImpl<$Res>
           ? _value.fontFamily
           : fontFamily // ignore: cast_nullable_to_non_nullable
               as String,
+      language: null == language
+          ? _value.language
+          : language // ignore: cast_nullable_to_non_nullable
+              as String,
     ));
   }
 }
@@ -2103,7 +2141,8 @@ class _$ResumeStyleImpl implements _ResumeStyle {
       this.frameType = 'none',
       this.textScale = 1.0,
       this.showPhoto = true,
-      this.fontFamily = 'Roboto'});
+      this.fontFamily = 'Roboto',
+      this.language = 'pt'});
 
   factory _$ResumeStyleImpl.fromJson(Map<String, dynamic> json) =>
       _$$ResumeStyleImplFromJson(json);
@@ -2130,10 +2169,13 @@ class _$ResumeStyleImpl implements _ResumeStyle {
   @override
   @JsonKey()
   final String fontFamily;
+  @override
+  @JsonKey()
+  final String language;
 
   @override
   String toString() {
-    return 'ResumeStyle(templateId: $templateId, primaryColor: $primaryColor, secondaryColor: $secondaryColor, frameType: $frameType, textScale: $textScale, showPhoto: $showPhoto, fontFamily: $fontFamily)';
+    return 'ResumeStyle(templateId: $templateId, primaryColor: $primaryColor, secondaryColor: $secondaryColor, frameType: $frameType, textScale: $textScale, showPhoto: $showPhoto, fontFamily: $fontFamily, language: $language)';
   }
 
   @override
@@ -2154,13 +2196,15 @@ class _$ResumeStyleImpl implements _ResumeStyle {
             (identical(other.showPhoto, showPhoto) ||
                 other.showPhoto == showPhoto) &&
             (identical(other.fontFamily, fontFamily) ||
-                other.fontFamily == fontFamily));
+                other.fontFamily == fontFamily) &&
+            (identical(other.language, language) ||
+                other.language == language));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, templateId, primaryColor,
-      secondaryColor, frameType, textScale, showPhoto, fontFamily);
+      secondaryColor, frameType, textScale, showPhoto, fontFamily, language);
 
   /// Create a copy of ResumeStyle
   /// with the given fields replaced by the non-null parameter values.
@@ -2186,7 +2230,8 @@ abstract class _ResumeStyle implements ResumeStyle {
       final String frameType,
       final double textScale,
       final bool showPhoto,
-      final String fontFamily}) = _$ResumeStyleImpl;
+      final String fontFamily,
+      final String language}) = _$ResumeStyleImpl;
 
   factory _ResumeStyle.fromJson(Map<String, dynamic> json) =
       _$ResumeStyleImpl.fromJson;
@@ -2205,6 +2250,8 @@ abstract class _ResumeStyle implements ResumeStyle {
   bool get showPhoto;
   @override
   String get fontFamily;
+  @override
+  String get language;
 
   /// Create a copy of ResumeStyle
   /// with the given fields replaced by the non-null parameter values.

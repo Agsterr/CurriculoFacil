@@ -1,0 +1,3 @@
+Fontes embutidas nos PDFs gerados pelo app (para acentos corretos e texto selecionável/legível por ATS):
+- Roboto — Apache License 2.0 (Google).
+- Liberation Serif — SIL Open Font License 1.1 (Red Hat).

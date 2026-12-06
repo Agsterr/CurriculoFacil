@@ -43,7 +43,7 @@ final curriculoListServiceProvider = AutoDisposeAsyncNotifierProvider<
 
 typedef _$CurriculoListService = AutoDisposeAsyncNotifier<List<Resume>>;
 String _$currentCurriculoServiceHash() =>
-    r'aa1eb7ebede24f9b0b5939f14bb6e9863420c3dd';
+    r'16888220f75eeda2120abce7a4bc74ce67437aa2';
 
 /// See also [CurrentCurriculoService].
 @ProviderFor(CurrentCurriculoService)

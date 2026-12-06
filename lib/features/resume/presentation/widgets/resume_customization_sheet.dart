@@ -1,5 +1,7 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
 import '../pages/resume_preview_page.dart'; // For draftModeProvider
@@ -16,7 +18,7 @@ class ResumeCustomizationSheet extends ConsumerWidget {
     final style = resume.style;
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.5,
+      initialChildSize: 0.7,
       minChildSize: 0.3,
       maxChildSize: 0.9,
       expand: false,
@@ -30,120 +32,122 @@ class ResumeCustomizationSheet extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           children: [
             Text(
-              'Personalizar Currículo',
+              context.tr('Personalizar Currículo'),
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            _buildSectionTitle(context, 'Layout'),
+            _buildSectionTitle(context, context.tr('Cores')),
             const SizedBox(height: 10),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _TemplateOption(
-                    label: 'Moderno',
-                    icon: Icons.dashboard,
-                    isSelected: style.templateId == 'modern',
-                    onTap: () => notifier
-                        .updateStyle(style.copyWith(templateId: 'modern')),
-                  ),
-                  const SizedBox(width: 10),
-                  _TemplateOption(
-                    label: 'Clássico',
-                    icon: Icons.article,
-                    isSelected: style.templateId == 'classic',
-                    onTap: () => notifier
-                        .updateStyle(style.copyWith(templateId: 'classic')),
-                  ),
-                  const SizedBox(width: 10),
-                  _TemplateOption(
-                    label: 'Minimalista',
-                    icon: Icons.notes,
-                    isSelected: style.templateId == 'minimalist',
-                    onTap: () => notifier
-                        .updateStyle(style.copyWith(templateId: 'minimalist')),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            _buildSectionTitle(context, 'Cores'),
-            const SizedBox(height: 10),
-            Text('Cor Principal', style: mutedStyle),
+            Text(context.tr('Cor Principal'), style: mutedStyle),
             const SizedBox(height: 5),
             _ColorPickerRow(
               selectedColor: style.primaryColor,
-              onColorSelected: (color) =>
-                  notifier.updateStyle(style.copyWith(primaryColor: color)),
+              onColorSelected: (color) => notifier.updateStyle(style.copyWith(primaryColor: color)),
             ),
-            const SizedBox(height: 10),
-            Text('Cor Secundária', style: mutedStyle),
-            const SizedBox(height: 5),
-            _ColorPickerRow(
-              selectedColor: style.secondaryColor,
-              onColorSelected: (color) =>
-                  notifier.updateStyle(style.copyWith(secondaryColor: color)),
-            ),
+            if (style.templateId == 'minimalist') ...[
+              const SizedBox(height: 10),
+              Text(context.tr('Cor Secundária'), style: mutedStyle),
+              const SizedBox(height: 5),
+              _ColorPickerRow(
+                selectedColor: style.secondaryColor,
+                onColorSelected: (color) =>
+                    notifier.updateStyle(style.copyWith(secondaryColor: color)),
+              ),
+            ],
             const SizedBox(height: 20),
-            _buildSectionTitle(context, 'Estilo & Moldura'),
+            if (TemplateCatalog.byId(style.templateId).supportsFrame) ...[
+              _buildSectionTitle(context, context.tr('Estilo & Moldura')),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _ChipOption(
+                    label: context.tr('Sem Moldura'),
+                    selected: style.frameType == 'none',
+                    onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'none')),
+                  ),
+                  _ChipOption(
+                    label: context.tr('Linha Lateral'),
+                    selected: style.frameType == 'side',
+                    onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'side')),
+                  ),
+                  _ChipOption(
+                    label: context.tr('Linha Superior'),
+                    selected: style.frameType == 'top_line',
+                    onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'top_line')),
+                  ),
+                  _ChipOption(
+                    label: context.tr('Caixa'),
+                    selected: style.frameType == 'box',
+                    onSelected: (_) => notifier.updateStyle(style.copyWith(frameType: 'box')),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+            ],
+            _buildSectionTitle(context, context.tr('Idioma do currículo (PDF)')),
             const SizedBox(height: 10),
             Wrap(
               spacing: 10,
               runSpacing: 10,
               children: [
-                _ChipOption(
-                  label: 'Sem Moldura',
-                  selected: style.frameType == 'none',
-                  onSelected: (_) =>
-                      notifier.updateStyle(style.copyWith(frameType: 'none')),
-                ),
-                _ChipOption(
-                  label: 'Linha Lateral',
-                  selected: style.frameType == 'side',
-                  onSelected: (_) =>
-                      notifier.updateStyle(style.copyWith(frameType: 'side')),
-                ),
-                _ChipOption(
-                  label: 'Linha Superior',
-                  selected: style.frameType == 'top_line',
-                  onSelected: (_) => notifier
-                      .updateStyle(style.copyWith(frameType: 'top_line')),
-                ),
-                _ChipOption(
-                  label: 'Caixa',
-                  selected: style.frameType == 'box',
-                  onSelected: (_) =>
-                      notifier.updateStyle(style.copyWith(frameType: 'box')),
-                ),
+                for (final l in AppLang.values)
+                  _ChipOption(
+                    label: l.label,
+                    selected: style.language == l.code,
+                    onSelected: (_) => notifier.updateStyle(style.copyWith(language: l.code)),
+                  ),
               ],
             ),
             const SizedBox(height: 20),
-            _buildSectionTitle(context, 'Opções de Visualização'),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Exibir Foto'),
-              value: style.showPhoto,
-              onChanged: (val) =>
-                  notifier.updateStyle(style.copyWith(showPhoto: val)),
+            _buildSectionTitle(context, context.tr('Tamanho do texto')),
+            Row(
+              children: [
+                const Icon(Icons.text_decrease, size: 18),
+                Expanded(
+                  child: Slider(
+                    value: style.textScale.clamp(0.85, 1.2).toDouble(),
+                    min: 0.85,
+                    max: 1.2,
+                    divisions: 7,
+                    label: '${(style.textScale * 100).round()}%',
+                    onChanged: (v) => notifier.updateStyle(style.copyWith(textScale: v)),
+                  ),
+                ),
+                const Icon(Icons.text_increase, size: 18),
+              ],
             ),
+            Text(
+              context.tr('Diminua para caber em uma página; aumente para facilitar a leitura.'),
+              style: mutedStyle,
+            ),
+            const SizedBox(height: 20),
+            _buildSectionTitle(context, context.tr('Opções de Visualização')),
+            if (TemplateCatalog.byId(style.templateId).usesPhoto)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.tr('Exibir Foto')),
+                value: style.showPhoto,
+                onChanged: (val) => notifier.updateStyle(style.copyWith(showPhoto: val)),
+              ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Destacar Itens Não Confirmados'),
-              subtitle:
-                  const Text('Marca em amarelo campos que precisam de revisão'),
+              title: Text(context.tr('Destacar Itens Não Confirmados')),
+              subtitle: Text(context.tr('Marca em amarelo campos que precisam de revisão')),
               value: ref.watch(draftModeProvider),
-              onChanged: (val) =>
-                  ref.read(draftModeProvider.notifier).state = val,
+              onChanged: (val) => ref.read(draftModeProvider.notifier).state = val,
             ),
             const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () {
                 // Reset to default
-                notifier.updateStyle(const ResumeStyle());
+                notifier.updateStyle(
+                    ResumeStyle(templateId: style.templateId, language: style.language));
               },
               icon: const Icon(Icons.refresh),
-              label: const Text('Restaurar Padrão'),
+              label: Text(context.tr('Restaurar Padrão')),
             ),
             const SizedBox(height: 20),
           ],
@@ -165,69 +169,11 @@ class ResumeCustomizationSheet extends ConsumerWidget {
   }
 }
 
-class _TemplateOption extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _TemplateOption({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 100,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? colorScheme.primaryContainer
-              : colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? colorScheme.primary : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? colorScheme.primary
-                  : colorScheme.onSurfaceVariant,
-              size: 32,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? colorScheme.primary : colorScheme.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ColorPickerRow extends StatelessWidget {
   final int selectedColor;
   final ValueChanged<int> onColorSelected;
 
-  const _ColorPickerRow(
-      {required this.selectedColor, required this.onColorSelected});
+  const _ColorPickerRow({required this.selectedColor, required this.onColorSelected});
 
   static const List<int> _colors = [
     0xFF2196F3, // Blue
@@ -242,6 +188,10 @@ class _ColorPickerRow extends StatelessWidget {
     0xFF607D8B, // Blue Grey
     0xFF000000, // Black
     0xFF673AB7, // Deep Purple
+    0xFF1F2937, // Grafite
+    0xFF0F3D63, // Azul marinho
+    0xFF0E7C66, // Verde petróleo
+    0xFF7C3AED, // Violeta
   ];
 
   @override
@@ -275,9 +225,7 @@ class _ColorPickerRow extends StatelessWidget {
                       ]
                     : null,
               ),
-              child: isSelected
-                  ? const Icon(Icons.check, color: Colors.white, size: 20)
-                  : null,
+              child: isSelected ? const Icon(Icons.check, color: Colors.white, size: 20) : null,
             ),
           );
         }).toList(),
@@ -306,11 +254,11 @@ class _ChipOption extends StatelessWidget {
       selectedColor: Theme.of(context).colorScheme.primaryContainer,
       labelStyle: TextStyle(
         color: selected
-            ? Theme.of(context).colorScheme.primary
+            ? Theme.of(context).colorScheme.onPrimaryContainer
             : Theme.of(context).colorScheme.onSurface,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
-      checkmarkColor: Theme.of(context).colorScheme.primary,
+      checkmarkColor: Theme.of(context).colorScheme.onPrimaryContainer,
     );
   }
 }

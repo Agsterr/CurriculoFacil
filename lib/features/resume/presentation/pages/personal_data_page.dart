@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,12 +23,12 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Dados Pessoais')),
+        appBar: AppBar(title: Text(context.tr('Dados Pessoais'))),
         body: EmptyState(
           icon: Icons.description_outlined,
-          title: 'Nenhum currículo selecionado',
-          message: 'Selecione ou crie um currículo para editar.',
-          actionLabel: 'Ir para Meus Currículos',
+          title: context.tr('Nenhum currículo selecionado'),
+          message: context.tr('Selecione ou crie um currículo para editar.'),
+          actionLabel: context.tr('Ir para Meus Currículos'),
           onAction: () => context.go('/'),
         ),
       );
@@ -38,7 +39,7 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        title: const Text('Dados Pessoais'),
+        title: Text(context.tr('Dados Pessoais')),
       ),
       body: Form(
         key: _formKey,
@@ -49,16 +50,16 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
             const ProfileImagePicker(),
             const SizedBox(height: 24),
             FormSectionCard(
-              title: 'Identificação',
+              title: context.tr('Identificação'),
               icon: Icons.badge_outlined,
               children: [
                 // Resume Title
                 TextFormField(
                   initialValue: resume.title,
-                  decoration: const InputDecoration(
-                    labelText: 'Título do Currículo',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Título do Currículo'),
                     prefixIcon: Icon(Icons.title),
-                    hintText: 'Ex: Currículo 2025',
+                    hintText: context.tr('Ex: Currículo 2025'),
                   ),
                   onChanged: (value) => notifier.updateResume(
                     resume.copyWith(title: value),
@@ -69,17 +70,17 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 // Full Name
                 TextFormField(
                   initialValue: personalData.fullName,
-                  decoration: const InputDecoration(
-                    labelText: 'Nome Completo *',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Nome Completo *'),
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                   textCapitalization: TextCapitalization.words,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Informe seu nome completo';
+                      return context.tr('Informe seu nome completo');
                     }
                     if (value.trim().split(' ').length < 2) {
-                      return 'Informe nome e sobrenome';
+                      return context.tr('Informe nome e sobrenome');
                     }
                     return null;
                   },
@@ -87,29 +88,45 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                     personalData.copyWith(fullName: value),
                   ),
                 ),
+                const SizedBox(height: 16),
+
+                // Headline (cargo)
+                TextFormField(
+                  initialValue: personalData.headline,
+                  decoration: InputDecoration(
+                    labelText: context.tr('Cargo ou área de atuação'),
+                    prefixIcon: Icon(Icons.work_outline),
+                    hintText: context.tr('Ex: Desenvolvedora Mobile'),
+                    helperText: context.tr('Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).'),
+                    helperMaxLines: 2,
+                  ),
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (value) => notifier.updatePersonalData(
+                    personalData.copyWith(headline: value.trim().isEmpty ? null : value),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
             FormSectionCard(
-              title: 'Contato',
+              title: context.tr('Contato'),
               icon: Icons.contact_phone_outlined,
               children: [
                 // Email
                 TextFormField(
                   initialValue: personalData.email,
-                  decoration: const InputDecoration(
-                    labelText: 'E-mail *',
+                  decoration: InputDecoration(
+                    labelText: context.tr('E-mail *'),
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Informe seu e-mail';
+                      return context.tr('Informe seu e-mail');
                     }
-                    final emailRegex =
-                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
                     if (!emailRegex.hasMatch(value)) {
-                      return 'E-mail inválido';
+                      return context.tr('E-mail inválido');
                     }
                     return null;
                   },
@@ -122,19 +139,19 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 // Phone
                 TextFormField(
                   initialValue: personalData.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Telefone / WhatsApp *',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Telefone / WhatsApp *'),
                     prefixIcon: Icon(Icons.phone_outlined),
                     hintText: '(00) 00000-0000',
                   ),
                   keyboardType: TextInputType.phone,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Informe seu telefone';
+                      return context.tr('Informe seu telefone');
                     }
                     // Basic length check for BR numbers
                     if (value.replaceAll(RegExp(r'\D'), '').length < 10) {
-                      return 'Telefone inválido';
+                      return context.tr('Telefone inválido');
                     }
                     return null;
                   },
@@ -146,7 +163,7 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
             ),
             const SizedBox(height: 16),
             FormSectionCard(
-              title: 'Endereço',
+              title: context.tr('Endereço'),
               icon: Icons.location_on_outlined,
               children: [
                 Row(
@@ -155,8 +172,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                       flex: 2,
                       child: TextFormField(
                         initialValue: personalData.zipCode,
-                        decoration: const InputDecoration(
-                          labelText: 'CEP',
+                        decoration: InputDecoration(
+                          labelText: context.tr('CEP'),
                           prefixIcon: Icon(Icons.markunread_mailbox_outlined),
                         ),
                         keyboardType: TextInputType.number,
@@ -170,8 +187,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                       flex: 3,
                       child: TextFormField(
                         initialValue: personalData.city,
-                        decoration: const InputDecoration(
-                          labelText: 'Cidade',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Cidade'),
                           prefixIcon: Icon(Icons.location_city_outlined),
                         ),
                         onChanged: (value) => notifier.updatePersonalData(
@@ -188,8 +205,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                       flex: 3,
                       child: TextFormField(
                         initialValue: personalData.street,
-                        decoration: const InputDecoration(
-                          labelText: 'Logradouro / Rua',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Logradouro / Rua'),
                           prefixIcon: Icon(Icons.home_outlined),
                         ),
                         onChanged: (value) => notifier.updatePersonalData(
@@ -202,8 +219,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                       flex: 1,
                       child: TextFormField(
                         initialValue: personalData.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Número',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Número'),
                         ),
                         onChanged: (value) => notifier.updatePersonalData(
                           personalData.copyWith(number: value),
@@ -219,8 +236,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                       flex: 2,
                       child: TextFormField(
                         initialValue: personalData.neighborhood,
-                        decoration: const InputDecoration(
-                          labelText: 'Bairro',
+                        decoration: InputDecoration(
+                          labelText: context.tr('Bairro'),
                           prefixIcon: Icon(Icons.holiday_village_outlined),
                         ),
                         onChanged: (value) => notifier.updatePersonalData(
@@ -233,8 +250,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                       flex: 1,
                       child: TextFormField(
                         initialValue: personalData.state,
-                        decoration: const InputDecoration(
-                          labelText: 'UF',
+                        decoration: InputDecoration(
+                          labelText: context.tr('UF'),
                           counterText: '',
                         ),
                         maxLength: 2,
@@ -249,14 +266,14 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
             ),
             const SizedBox(height: 16),
             FormSectionCard(
-              title: 'Links e objetivo',
+              title: context.tr('Links e objetivo'),
               icon: Icons.link,
               children: [
                 // LinkedIn
                 TextFormField(
                   initialValue: personalData.linkedinUrl,
-                  decoration: const InputDecoration(
-                    labelText: 'LinkedIn (Opcional)',
+                  decoration: InputDecoration(
+                    labelText: context.tr('LinkedIn (Opcional)'),
                     prefixIcon: Icon(Icons.link),
                   ),
                   keyboardType: TextInputType.url,
@@ -269,8 +286,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 // Portfolio
                 TextFormField(
                   initialValue: personalData.portfolioUrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Portfólio / Site (Opcional)',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Portfólio / Site (Opcional)'),
                     prefixIcon: Icon(Icons.language),
                   ),
                   keyboardType: TextInputType.url,
@@ -283,10 +300,10 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 // Professional Objective
                 TextFormField(
                   initialValue: personalData.professionalObjective,
-                  decoration: const InputDecoration(
-                    labelText: 'Objetivo Profissional',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Objetivo Profissional'),
                     prefixIcon: Icon(Icons.flag_outlined),
-                    hintText: 'Resuma seu objetivo de carreira...',
+                    hintText: context.tr('Resuma seu objetivo de carreira...'),
                     alignLabelWithHint: true,
                   ),
                   maxLines: 3,
@@ -305,18 +322,18 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Dados salvos com sucesso!')),
+                SnackBar(content: Text(context.tr('Dados salvos com sucesso!'))),
               );
               // Navegar para a tela inicial limpando a pilha de navegação
               context.go('/');
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Revise os campos destacados.')),
+                SnackBar(content: Text(context.tr('Revise os campos destacados.'))),
               );
             }
           },
           icon: const Icon(Icons.check),
-          label: const Text('Salvar e Concluir'),
+          label: Text(context.tr('Salvar e Concluir')),
         ),
       ),
     );

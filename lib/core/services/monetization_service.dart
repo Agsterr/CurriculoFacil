@@ -2,14 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
-
-import '../providers/storage_provider.dart';
-
-/// ID do produto único criado no Play Console ("Remover anúncios").
-const removeAdsProductId = 'remove_ads';
 
 /// IDs dos blocos de anúncio. Sem `--dart-define`, usa os anúncios de teste do Google
 /// (o pipeline de publicação repassa os IDs reais quando os secrets existem).
@@ -33,13 +26,17 @@ class AdsConfig {
 class AdsService {
   AdsService._();
 
-  static bool _started = false;
+  static Future<void>? _starting;
+  static bool _canRequest = false;
   static InterstitialAd? _interstitial;
+  static Completer<void>? _loading;
 
   /// Chamado uma vez na abertura do app. Nunca lança: anúncio não pode derrubar o app.
-  static Future<void> start() async {
-    if (!AdsConfig.supported || _started) return;
-    _started = true;
+  /// Chamadas seguintes devolvem o mesmo Future (dá para esperar o SDK ficar pronto).
+  static Future<void> start() => _starting ??= _start();
+
+  static Future<void> _start() async {
+    if (!AdsConfig.supported) return;
     try {
       final done = Completer<void>();
       ConsentInformation.instance.requestConsentInfoUpdate(
@@ -58,112 +55,71 @@ class AdsService {
         },
       );
       await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
-      if (await ConsentInformation.instance.canRequestAds()) {
+      _canRequest = await ConsentInformation.instance.canRequestAds();
+      if (_canRequest) {
         await MobileAds.instance.initialize();
-        loadInterstitial();
+        unawaited(loadInterstitial());
       }
     } catch (e) {
       debugPrint('Falha ao iniciar anúncios: $e');
     }
   }
 
-  static void loadInterstitial() {
-    if (!AdsConfig.supported || _interstitial != null) return;
-    InterstitialAd.load(
-      adUnitId: AdsConfig.interstitialId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitial = ad,
-        onAdFailedToLoad: (error) => debugPrint('Intersticial: ${error.message}'),
-      ),
-    );
+  /// Carrega o próximo intersticial (sem efeito se já houver um pronto ou carregando).
+  static Future<void> loadInterstitial() async {
+    if (!AdsConfig.supported || !_canRequest || _interstitial != null) return;
+    final running = _loading;
+    if (running != null) return running.future;
+    final done = _loading = Completer<void>();
+    try {
+      final loaded = Completer<InterstitialAd?>();
+      await InterstitialAd.load(
+        adUnitId: AdsConfig.interstitialId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: loaded.complete,
+          onAdFailedToLoad: (error) {
+            debugPrint('Intersticial: ${error.message}');
+            loaded.complete(null);
+          },
+        ),
+      );
+      _interstitial = await loaded.future;
+    } catch (e) {
+      debugPrint('Intersticial: $e');
+    } finally {
+      _loading = null;
+      done.complete();
+    }
   }
 
-  /// Mostra o intersticial se houver um carregado e o usuário não for premium.
-  static void showInterstitial({required bool premium}) {
-    if (premium) return;
+  /// Abre o intersticial e só completa quando a pessoa o fecha. Se não houver anúncio
+  /// (consentimento negado, sem rede, demora para carregar), completa na hora: nunca trava.
+  static Future<void> showAndWait({Duration waitForLoad = const Duration(seconds: 4)}) async {
+    if (!AdsConfig.supported) return;
+    await start();
+    if (_interstitial == null) {
+      await loadInterstitial().timeout(waitForLoad, onTimeout: () {});
+    }
     final ad = _interstitial;
+    _interstitial = null;
     if (ad == null) {
-      loadInterstitial();
+      unawaited(loadInterstitial());
       return;
     }
-    _interstitial = null;
+    final closed = Completer<void>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        loadInterstitial();
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        if (!closed.isCompleted) closed.complete();
       },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        loadInterstitial();
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        if (!closed.isCompleted) closed.complete();
       },
     );
-    ad.show();
+    await ad.show();
+    await closed.future;
+    unawaited(loadInterstitial());
   }
-}
-
-/// Estado "premium" (anúncios removidos): guardado no aparelho e restaurado pela Play.
-final premiumProvider =
-    NotifierProvider<PremiumController, bool>(PremiumController.new);
-
-class PremiumController extends Notifier<bool> {
-  static const _prefKey = 'premium_remove_ads';
-  StreamSubscription<List<PurchaseDetails>>? _sub;
-
-  @override
-  bool build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    if (AdsConfig.supported) {
-      _sub = InAppPurchase.instance.purchaseStream.listen(
-        _onPurchases,
-        onError: (Object e) => debugPrint('Compras: $e'),
-      );
-      ref.onDispose(() => _sub?.cancel());
-    }
-    return prefs.getBool(_prefKey) ?? false;
-  }
-
-  Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
-    for (final p in purchases) {
-      if (p.productID != removeAdsProductId) continue;
-      if (p.status == PurchaseStatus.purchased ||
-          p.status == PurchaseStatus.restored) {
-        await _grant();
-      }
-      if (p.pendingCompletePurchase) {
-        await InAppPurchase.instance.completePurchase(p);
-      }
-    }
-  }
-
-  Future<void> _grant() async {
-    await ref.read(sharedPreferencesProvider).setBool(_prefKey, true);
-    state = true;
-  }
-
-  /// Inicia a compra. Retorna uma mensagem de erro, ou null se o fluxo da Play abriu.
-  Future<String?> buy() async {
-    if (!AdsConfig.supported) return 'A compra está disponível apenas no Android.';
-    final iap = InAppPurchase.instance;
-    if (!await iap.isAvailable()) return 'Google Play indisponível no momento.';
-    final result = await iap.queryProductDetails({removeAdsProductId});
-    if (result.productDetails.isEmpty) {
-      return 'Produto não encontrado na loja. Tente novamente mais tarde.';
-    }
-    final started = await iap.buyNonConsumable(
-      purchaseParam:
-          PurchaseParam(productDetails: result.productDetails.first),
-    );
-    return started ? null : 'Não foi possível iniciar a compra.';
-  }
-
-  /// Reaplica uma compra feita antes (reinstalação, outro aparelho).
-  Future<void> restore() async {
-    if (!AdsConfig.supported) return;
-    await InAppPurchase.instance.restorePurchases();
-  }
-
-  /// Só para testes: simula a concessão do premium.
-  @visibleForTesting
-  Future<void> grantForTest() => _grant();
 }

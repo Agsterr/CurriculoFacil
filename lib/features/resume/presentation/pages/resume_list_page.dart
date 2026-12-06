@@ -1,10 +1,14 @@
+import '../../../../shared/widgets/language_button.dart';
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
+import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../shared/widgets/app_ui.dart';
+import '../widgets/template_thumbnail.dart';
 
 class ResumeListPage extends ConsumerWidget {
   const ResumeListPage({super.key});
@@ -19,33 +23,22 @@ class ResumeListPage extends ConsumerWidget {
         data: (resumes) {
           return CustomScrollView(
             slivers: [
-              const SliverAppBar.large(
-                title: Text('Meus Currículos'),
-                centerTitle: false,
+              SliverToBoxAdapter(
+                child: _Hero(
+                  hasResumes: resumes.isNotEmpty,
+                  onCreate: () => _createNewResume(context, ref),
+                ),
               ),
               if (resumes.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: EmptyState(
-                    icon: Icons.description_outlined,
-                    title: 'Crie seu primeiro currículo',
-                    message:
-                        'Em poucos passos você monta um currículo profissional pronto para enviar em PDF.',
-                    actionLabel: 'Criar Currículo',
-                    onAction: () => _createNewResume(context, ref),
-                  ),
-                )
+                SliverToBoxAdapter(
+                    child: _StylesShowcase(onTap: () => _createNewResume(context, ref)))
               else ...[
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
                   sliver: SliverToBoxAdapter(
                     child: Text(
-                      resumes.length == 1
-                          ? '1 currículo salvo'
-                          : '${resumes.length} currículos salvos',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      resumes.length == 1 ? context.tr('Seu currículo') : context.tr('Seus {n} currículos', {'n': resumes.length}),
+                      style: theme.textTheme.titleMedium,
                     ),
                   ),
                 ),
@@ -66,14 +59,11 @@ class ResumeListPage extends ConsumerWidget {
                             color: theme.colorScheme.error,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Icon(Icons.delete_outline,
-                              color: theme.colorScheme.onError),
+                          child: Icon(Icons.delete_outline, color: theme.colorScheme.onError),
                         ),
                         confirmDismiss: (_) => _confirmDelete(context),
                         onDismissed: (_) {
-                          ref
-                              .read(curriculoListServiceProvider.notifier)
-                              .deleteResume(resume.id);
+                          ref.read(curriculoListServiceProvider.notifier).deleteResume(resume.id);
                         },
                         child: _ResumeCard(
                           resume: resume,
@@ -97,7 +87,7 @@ class ResumeListPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, stack) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Não foi possível carregar',
+          title: context.tr('Não foi possível carregar'),
           message: '$err',
         ),
       ),
@@ -105,7 +95,7 @@ class ResumeListPage extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: () => _createNewResume(context, ref),
               icon: const Icon(Icons.add),
-              label: const Text('Novo Currículo'),
+              label: Text(context.tr('Novo currículo')),
             )
           : null,
     );
@@ -119,56 +109,180 @@ class ResumeListPage extends ConsumerWidget {
   Future<bool> _confirmDelete(BuildContext context) {
     return confirmDestructive(
       context,
-      title: 'Excluir currículo?',
-      message: 'O currículo e todos os seus dados serão removidos.',
+      title: context.tr('Excluir currículo?'),
+      message: context.tr('O currículo e todos os seus dados serão removidos.'),
     );
   }
 
+  /// Cria o currículo e já abre o passo a passo (o modelo se escolhe no fim).
   Future<void> _createNewResume(BuildContext context, WidgetRef ref) async {
-    final titleController = TextEditingController();
-    final String? title = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.note_add_outlined),
-        title: const Text('Novo Currículo'),
-        content: TextField(
-          controller: titleController,
-          decoration: const InputDecoration(
-            labelText: 'Nome do currículo',
-            hintText: 'Ex: Currículo 2025',
-          ),
-          textCapitalization: TextCapitalization.sentences,
-          autofocus: true,
-          onSubmitted: (value) {
-            if (value.trim().isNotEmpty) Navigator.pop(context, value.trim());
-          },
+    await ref
+        .read(currentCurriculoServiceProvider.notifier)
+        .createNew(
+            title: context.tr('Meu currículo'),
+            templateId: TemplateCatalog.ats.id,
+            language: context.lang.code);
+    if (context.mounted) context.push('/guide');
+  }
+}
+
+/// Cabeçalho colorido da tela inicial.
+class _Hero extends StatelessWidget {
+  final bool hasResumes;
+  final VoidCallback onCreate;
+  const _Hero({required this.hasResumes, required this.onCreate});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1E3FFF), Color(0xFF6D28D9)],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 28, 24, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.description_rounded, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text('Currículo Fácil',
+                    style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
+              ),
+              const LanguageButton(color: Colors.white),
+            ],
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
-            onPressed: () {
-              if (titleController.text.trim().isNotEmpty) {
-                Navigator.pop(context, titleController.text.trim());
-              }
-            },
-            child: const Text('Criar'),
+          const SizedBox(height: 20),
+          Text(
+            hasResumes ? context.tr('Seu próximo emprego começa aqui') : context.tr('Um currículo que\nabre portas'),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            context.tr('Monte em minutos, escolha entre 6 estilos e baixe em PDF pronto para as vagas.'),
+            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+          ),
+          const SizedBox(height: 18),
+          const Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _HeroChip(Icons.smart_toy_outlined, 'Modelo ATS'),
+              _HeroChip(Icons.mic_none, 'Preencha falando'),
+              _HeroChip(Icons.document_scanner_outlined, 'Importe por foto'),
+            ],
+          ),
+          if (!hasResumes) ...[
+            const SizedBox(height: 22),
+            FilledButton.icon(
+              onPressed: onCreate,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF1E3FFF),
+                minimumSize: const Size.fromHeight(54),
+              ),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(context.tr('Criar meu currículo')),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _HeroChip(this.icon, this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: Colors.white),
+          const SizedBox(width: 5),
+          Text(context.tr(label),
+              style:
+                  const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Vitrine dos estilos quando ainda não há currículos.
+class _StylesShowcase extends StatelessWidget {
+  final VoidCallback onTap;
+  const _StylesShowcase({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(context.tr('Estilos para todo tipo de vaga'), style: theme.textTheme.titleMedium),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 150 * 1.414 * 0.62 + 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: TemplateCatalog.all.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 14),
+              itemBuilder: (context, i) {
+                final t = TemplateCatalog.all[i];
+                return GestureDetector(
+                  onTap: onTap,
+                  child: Column(
+                    children: [
+                      TemplateThumbnail(
+                        templateId: t.id,
+                        color: Color(t.suggestedColor),
+                        width: 93,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(context.tr(t.name), style: theme.textTheme.labelLarge),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
     );
-
-    if (title != null) {
-      await ref
-          .read(currentCurriculoServiceProvider.notifier)
-          .createNew(title: title);
-      if (context.mounted) {
-        context.push('/edit');
-      }
-    }
   }
 }
 
@@ -204,29 +318,10 @@ class _ResumeCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 52,
-                height: 64,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      scheme.primary,
-                      Color.lerp(
-                          scheme.primary, const Color(0xFF00B4D8), 0.45)!,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  _initials(name.isNotEmpty ? name : resume.title),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: scheme.onPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              TemplateThumbnail(
+                templateId: resume.style.templateId,
+                color: Color(resume.style.primaryColor),
+                width: 50,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -234,7 +329,7 @@ class _ResumeCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      resume.title.isNotEmpty ? resume.title : 'Sem título',
+                      resume.title.isNotEmpty ? resume.title : context.tr('Sem título'),
                       style: theme.textTheme.titleMedium,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -250,9 +345,7 @@ class _ResumeCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 4),
                     Text(
-                      objective.isNotEmpty
-                          ? objective
-                          : 'Sem objetivo definido',
+                      objective.isNotEmpty ? objective : context.tr('Sem objetivo definido'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -266,12 +359,11 @@ class _ResumeCard extends StatelessWidget {
                       children: [
                         _Meta(
                           icon: Icons.schedule,
-                          text:
-                              DateFormat('dd/MM/yyyy').format(resume.updatedAt),
+                          text: DateFormat('dd/MM/yyyy').format(resume.updatedAt),
                         ),
                         _Meta(
                           icon: Icons.layers_outlined,
-                          text: sections == 1 ? '1 item' : '$sections itens',
+                          text: sections == 1 ? context.tr('1 item') : context.tr('{n} itens', {'n': sections}),
                         ),
                       ],
                     ),
@@ -284,14 +376,6 @@ class _ResumeCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _initials(String text) {
-    final parts = text.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-    if (parts.isEmpty) return 'CV';
-    final first = parts.first[0];
-    final last = parts.length > 1 ? parts.last[0] : '';
-    return (first + last).toUpperCase();
   }
 }
 

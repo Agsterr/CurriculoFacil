@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/services/ocr/ocr_service.dart';
@@ -48,12 +49,12 @@ class _OCRButtonState extends State<OCRButton> {
             children: [
               ListTile(
                 leading: const Icon(Icons.camera_alt),
-                title: const Text('Tirar Foto'),
+                title: Text(context.tr('Tirar Foto')),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library),
-                title: const Text('Escolher da Galeria'),
+                title: Text(context.tr('Escolher da Galeria')),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
             ],
@@ -73,14 +74,14 @@ class _OCRButtonState extends State<OCRButton> {
       if (text.isEmpty) {
         if (mounted) {
            ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Nenhum texto detectado na imagem.')),
+            SnackBar(content: Text(context.tr('Nenhum texto detectado na imagem.'))),
           );
         }
       } else {
         widget.onTextRecognized(text);
         if (mounted) {
            ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Texto extraído com sucesso!')),
+            SnackBar(content: Text(context.tr('Texto extraído com sucesso!'))),
           );
         }
       }
@@ -88,7 +89,7 @@ class _OCRButtonState extends State<OCRButton> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao ler texto: $e')),
+          SnackBar(content: Text(context.tr('Erro ao ler texto: {e}', {'e': e}))),
         );
       }
     } finally {
@@ -109,7 +110,7 @@ class _OCRButtonState extends State<OCRButton> {
             )
           : const Icon(Icons.document_scanner_outlined),
       onPressed: _isProcessing ? null : _scanText,
-      tooltip: 'Escanear Texto (OCR)',
+      tooltip: context.tr('Escanear Texto (OCR)'),
     );
   }
 }

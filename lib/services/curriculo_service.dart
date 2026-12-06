@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import '../core/providers/storage_provider.dart';
+import '../core/services/pdf/template_catalog.dart';
 import '../models/curriculo_model.dart';
 import '../repositories/curriculo_repository.dart';
 
@@ -70,7 +71,7 @@ class CurrentCurriculoService extends _$CurrentCurriculoService {
     _persistSession(resume.id);
   }
 
-  Future<void> createNew({String? title}) async {
+  Future<void> createNew({String? title, String? templateId, String language = 'pt'}) async {
     final newResume = Resume(
       id: const Uuid().v4(),
       title: title ?? 'Novo Currículo',
@@ -80,7 +81,13 @@ class CurrentCurriculoService extends _$CurrentCurriculoService {
         email: '',
         phone: '',
       ),
-      style: const ResumeStyle(),
+      style: templateId == null
+          ? ResumeStyle(language: language)
+          : ResumeStyle(
+              templateId: templateId,
+              primaryColor: TemplateCatalog.byId(templateId).suggestedColor,
+              language: language,
+            ),
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );

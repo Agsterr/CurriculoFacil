@@ -28,6 +28,7 @@ class PersonalData with _$PersonalData {
     required String fullName,
     required String email,
     required String phone,
+    String? headline, // Cargo / título profissional (ex.: Desenvolvedora Mobile)
     String? address, // Deprecated: use structured fields below
     String? street,
     String? number,
@@ -123,6 +124,7 @@ class ResumeStyle with _$ResumeStyle {
     @Default(1.0) double textScale,
     @Default(true) bool showPhoto,
     @Default('Roboto') String fontFamily,
+    @Default('pt') String language, // idioma do PDF: pt, en, es
   }) = _ResumeStyle;
 
   factory ResumeStyle.fromJson(Map<String, dynamic> json) =>

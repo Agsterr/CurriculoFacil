@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -40,14 +41,14 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Currículo anexado com sucesso!')),
+            SnackBar(content: Text(context.tr('Currículo anexado com sucesso!'))),
           );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao anexar arquivo: $e')),
+          SnackBar(content: Text(context.tr('Erro ao anexar arquivo: {e}', {'e': e}))),
         );
       }
     } finally {
@@ -90,35 +91,35 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Anexos e Arquivos'),
+        title: Text(context.tr('Anexos e Arquivos')),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Foto de Perfil',
+            Text(
+              context.tr('Foto de Perfil'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             const Center(child: ProfileImagePicker()),
             const SizedBox(height: 8),
-            const Text(
-              'Essa foto será usada no destaque do seu currículo (templates modernos).',
+            Text(
+              context.tr('Essa foto será usada no destaque do seu currículo (templates modernos).'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey),
             ),
             
             const Divider(height: 40),
             
-            const Text(
-              'Currículo Antigo / Referência',
+            Text(
+              context.tr('Currículo Antigo / Referência'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Anexe seu currículo antigo (PDF ou Imagem) para usar como referência ou extrair dados futuramente.',
+            Text(
+              context.tr('Anexe seu currículo antigo (PDF ou Imagem) para usar como referência ou extrair dados futuramente.'),
               style: TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 16),
@@ -152,17 +153,17 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
         child: InkWell(
           onTap: _pickOldResume,
           borderRadius: BorderRadius.circular(12),
-          child: const Column(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.cloud_upload_outlined, size: 48, color: Colors.blue),
               SizedBox(height: 8),
               Text(
-                'Toque para anexar arquivo',
-                style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+                context.tr('Toque para anexar arquivo'),
+                style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
               ),
               Text(
-                'PDF, JPG ou PNG',
+                context.tr('PDF, JPG ou PNG'),
                 style: TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ],
@@ -205,7 +206,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isPdf ? 'Documento PDF' : 'Imagem de Referência',
+                        isPdf ? context.tr('Documento PDF') : context.tr('Imagem de Referência'),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
@@ -224,12 +225,12 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Remover anexo?'),
-                        content: const Text('O arquivo será excluído permanentemente.'),
+                        title: Text(context.tr('Remover anexo?')),
+                        content: Text(context.tr('O arquivo será excluído permanentemente.')),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Cancelar'),
+                            child: Text(context.tr('Cancelar')),
                           ),
                           TextButton(
                             onPressed: () {
@@ -237,7 +238,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
                               // Ideally we should delete file too, but let's keep it simple or call service
                               _deleteOldResume(path);
                             },
-                            child: const Text('Remover'),
+                            child: Text(context.tr('Remover')),
                           ),
                         ],
                       ),
@@ -266,7 +267,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
               OutlinedButton.icon(
                 onPressed: () => _openFile(path),
                 icon: const Icon(Icons.visibility),
-                label: const Text('Visualizar PDF'),
+                label: Text(context.tr('Visualizar PDF')),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 40),
                 ),

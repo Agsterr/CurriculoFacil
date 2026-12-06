@@ -55,6 +55,7 @@ _$PersonalDataImpl _$$PersonalDataImplFromJson(Map<String, dynamic> json) =>
       fullName: json['fullName'] as String,
       email: json['email'] as String,
       phone: json['phone'] as String,
+      headline: json['headline'] as String?,
       address: json['address'] as String?,
       street: json['street'] as String?,
       number: json['number'] as String?,
@@ -74,6 +75,7 @@ Map<String, dynamic> _$$PersonalDataImplToJson(_$PersonalDataImpl instance) =>
       'fullName': instance.fullName,
       'email': instance.email,
       'phone': instance.phone,
+      'headline': instance.headline,
       'address': instance.address,
       'street': instance.street,
       'number': instance.number,
@@ -189,6 +191,7 @@ _$ResumeStyleImpl _$$ResumeStyleImplFromJson(Map<String, dynamic> json) =>
       textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
       showPhoto: json['showPhoto'] as bool? ?? true,
       fontFamily: json['fontFamily'] as String? ?? 'Roboto',
+      language: json['language'] as String? ?? 'pt',
     );
 
 Map<String, dynamic> _$$ResumeStyleImplToJson(_$ResumeStyleImpl instance) =>
@@ -200,4 +203,5 @@ Map<String, dynamic> _$$ResumeStyleImplToJson(_$ResumeStyleImpl instance) =>
       'textScale': instance.textScale,
       'showPhoto': instance.showPhoto,
       'fontFamily': instance.fontFamily,
+      'language': instance.language,
     };

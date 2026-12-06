@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -18,15 +19,15 @@ class ExperienceListPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Experiência Profissional'),
+        title: Text(context.tr('Experiência Profissional')),
       ),
       body: experiences.isEmpty
           ? EmptyState(
               icon: Icons.work_outline,
-              title: 'Nenhuma experiência ainda',
+              title: context.tr('Nenhuma experiência ainda'),
               message:
-                  'Adicione empregos, estágios ou trabalhos voluntários, começando pelo mais recente.',
-              actionLabel: 'Adicionar Experiência',
+                  context.tr('Adicione empregos, estágios ou trabalhos voluntários, começando pelo mais recente.'),
+              actionLabel: context.tr('Adicionar Experiência'),
               onAction: () => _openForm(context),
             )
           : ListView.separated(
@@ -41,7 +42,7 @@ class ExperienceListPage extends ConsumerWidget {
                   color: const Color(0xFFF57C00),
                   title: experience.role,
                   subtitle: experience.company,
-                  period: _period(experience),
+                  period: _period(context, experience),
                   description: experience.description,
                   needsReview: !experience.isConfirmed,
                   onEdit: () => _openForm(context, experience: experience),
@@ -55,16 +56,16 @@ class ExperienceListPage extends ConsumerWidget {
           : FloatingActionButton.extended(
               onPressed: () => _openForm(context),
               icon: const Icon(Icons.add),
-              label: const Text('Adicionar'),
+              label: Text(context.tr('Adicionar')),
             ),
     );
   }
 
-  String _period(Experience experience) {
+  String _period(BuildContext context, Experience experience) {
     String format(DateTime date) =>
-        DateFormat('MMM yyyy', 'pt_BR').format(date);
+        DateFormat('MMM yyyy', context.lang.locale.toString()).format(date);
     final end = experience.isCurrent || experience.endDate == null
-        ? 'Atual'
+        ? context.tr('Atual')
         : format(experience.endDate!);
     return '${format(experience.startDate)} – $end';
   }
@@ -81,7 +82,7 @@ class ExperienceListPage extends ConsumerWidget {
   Future<void> _confirmDelete(
       BuildContext context, WidgetRef ref, String id) async {
     if (await confirmDestructive(context,
-        title: 'Remover experiência?', confirmLabel: 'Remover')) {
+        title: context.tr('Remover experiência?'), confirmLabel: 'Remover')) {
       ref.read(currentCurriculoServiceProvider.notifier).removeExperience(id);
     }
   }

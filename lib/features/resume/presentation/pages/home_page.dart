@@ -1,11 +1,16 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../models/curriculo_model.dart';
 import '../../../../services/curriculo_service.dart';
-import '../../../../core/services/monetization_service.dart';
+import '../../../../core/services/premium/premium_service.dart';
 import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/app_ui.dart';
+import '../../domain/services/ats_analyzer.dart';
+import '../widgets/ats_widgets.dart';
+import '../widgets/remove_ads_sheet.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -16,18 +21,18 @@ class HomePage extends ConsumerWidget {
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Editor')),
+        appBar: AppBar(title: Text(context.tr('Editor'))),
         body: EmptyState(
           icon: Icons.description_outlined,
-          title: 'Nenhum currículo selecionado',
-          message: 'Volte para a lista e escolha ou crie um currículo.',
-          actionLabel: 'Meus Currículos',
+          title: context.tr('Nenhum currículo selecionado'),
+          message: context.tr('Volte para a lista e escolha ou crie um currículo.'),
+          actionLabel: context.tr('Meus Currículos'),
           onAction: () => context.go('/'),
         ),
       );
     }
 
-    final sections = _buildSections(resume);
+    final sections = _buildSections(context, resume);
     final completed = sections.where((s) => s.done).length;
     final progress = completed / sections.length;
     final nextSection = sections.where((s) => !s.done).firstOrNull;
@@ -35,18 +40,18 @@ class HomePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          resume.title.isNotEmpty ? resume.title : 'Novo Currículo',
+          resume.title.isNotEmpty ? resume.title : context.tr('Novo Currículo'),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          if (!ref.watch(premiumProvider))
+          if (!ref.watch(premiumProvider).isPremium)
             IconButton(
-              tooltip: 'Remover anúncios',
+              tooltip: context.tr('Remover anúncios'),
               icon: const Icon(Icons.workspace_premium_outlined),
-              onPressed: () => _removeAds(context, ref),
+              onPressed: () => RemoveAdsSheet.show(context),
             ),
           IconButton(
-            tooltip: 'Renomear',
+            tooltip: context.tr('Renomear'),
             icon: const Icon(Icons.drive_file_rename_outline),
             onPressed: () => _editTitle(context, ref, resume.title),
           ),
@@ -65,17 +70,29 @@ class HomePage extends ConsumerWidget {
                 total: sections.length,
                 nextStep: nextSection?.title,
               ),
-              const SizedBox(height: 16),
+              if (!sections.every((s) => s.done)) ...[
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => context.push('/guide'),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
+                  icon: const Icon(Icons.support_agent_rounded),
+                  label: Text(context.tr('Continuar passo a passo')),
+                ),
+              ],
+              const SizedBox(height: 12),
+              AtsScoreCard(
+                report: AtsAnalyzer.analyze(resume, lang: context.lang),
+                onTap: () =>
+                    AtsSheet.show(context, AtsAnalyzer.analyze(resume, lang: context.lang)),
+              ),
+              const SizedBox(height: 12),
               _ImportBanner(onTap: () => context.push('/import')),
-              const SectionTitle(
-                'Seções do currículo',
+              SectionTitle(
+                context.tr('Seções do currículo'),
                 padding: EdgeInsets.only(top: 24, bottom: 12, left: 4),
               ),
               for (final section in sections) ...[
-                _SectionTile(
-                  section: section,
-                  onTap: () => context.push(section.route),
-                ),
+                _SectionTile(section: section, onTap: () => context.push(section.route)),
                 const SizedBox(height: 10),
               ],
             ],
@@ -90,7 +107,7 @@ class HomePage extends ConsumerWidget {
             child: FilledButton.icon(
               onPressed: () => context.push('/preview'),
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Visualizar e Exportar PDF'),
+              label: Text(context.tr('Escolher estilo e baixar PDF')),
             ),
           ),
         ],
@@ -98,94 +115,74 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  Future<void> _removeAds(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.workspace_premium_outlined),
-        title: const Text('Remover anúncios'),
-        content: const Text(
-          'Pagamento único para remover todos os anúncios do app, '
-          'para sempre. Se já comprou, toque em "Restaurar compra".',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'restore'),
-            child: const Text('Restaurar compra'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
-            onPressed: () => Navigator.pop(context, 'buy'),
-            child: const Text('Comprar'),
-          ),
-        ],
-      ),
-    );
-    final premium = ref.read(premiumProvider.notifier);
-    if (choice == 'buy') {
-      final error = await premium.buy();
-      if (error != null) messenger.showSnackBar(SnackBar(content: Text(error)));
-    } else if (choice == 'restore') {
-      await premium.restore();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Verificando compras anteriores...')),
-      );
-    }
-  }
-
-  List<_Section> _buildSections(Resume resume) {
+  List<_Section> _buildSections(BuildContext context, Resume resume) {
     final data = resume.personalData;
-    final personalDone = data.fullName.trim().isNotEmpty &&
+    final personalDone =
+        data.fullName.trim().isNotEmpty &&
         data.email.trim().isNotEmpty &&
         data.phone.trim().isNotEmpty;
 
-    String countLabel(int n, String singular, String plural, String empty) {
-      if (n == 0) return empty;
-      return n == 1 ? '1 $singular' : '$n $plural';
+    String countLabel(int n, String one, String many, String empty) {
+      if (n == 0) return context.tr(empty);
+      return n == 1 ? context.tr(one) : context.tr(many, {'n': n});
     }
 
     return [
       _Section(
-        title: 'Dados Pessoais',
-        subtitle:
-            personalDone ? data.fullName : 'Nome, contato, endereço e objetivo',
+        title: context.tr('Dados Pessoais'),
+        subtitle: personalDone ? data.fullName : context.tr('Nome, contato, endereço e objetivo'),
         icon: Icons.person_outline,
         color: const Color(0xFF1E5EFF),
         route: '/personal-data',
         done: personalDone,
       ),
       _Section(
-        title: 'Experiência',
-        subtitle: countLabel(resume.experiences.length, 'experiência',
-            'experiências', 'Empregos, estágios e trabalhos'),
+        title: context.tr('Experiência'),
+        subtitle: countLabel(
+          resume.experiences.length,
+          '1 experiência',
+          '{n} experiências',
+          'Empregos, estágios e trabalhos',
+        ),
         icon: Icons.work_outline,
         color: const Color(0xFFF57C00),
         route: '/experience',
         done: resume.experiences.isNotEmpty,
       ),
       _Section(
-        title: 'Formação',
-        subtitle: countLabel(resume.education.length, 'formação', 'formações',
-            'Cursos, graduação e certificados'),
+        title: context.tr('Formação'),
+        subtitle: countLabel(
+          resume.education.length,
+          '1 formação',
+          '{n} formações',
+          'Cursos, graduação e certificados',
+        ),
         icon: Icons.school_outlined,
         color: const Color(0xFF2E7D32),
         route: '/education',
         done: resume.education.isNotEmpty,
       ),
       _Section(
-        title: 'Habilidades',
-        subtitle: countLabel(resume.skills.length, 'habilidade', 'habilidades',
-            'Competências técnicas e pessoais'),
+        title: context.tr('Habilidades'),
+        subtitle: countLabel(
+          resume.skills.length,
+          '1 habilidade',
+          '{n} habilidades',
+          'Competências técnicas e pessoais',
+        ),
         icon: Icons.auto_awesome_outlined,
         color: const Color(0xFF7B1FA2),
         route: '/skills',
         done: resume.skills.isNotEmpty,
       ),
       _Section(
-        title: 'Idiomas',
-        subtitle: countLabel(resume.languages.length, 'idioma', 'idiomas',
-            'Línguas e nível de proficiência'),
+        title: context.tr('Idiomas'),
+        subtitle: countLabel(
+          resume.languages.length,
+          '1 idioma',
+          '{n} idiomas',
+          'Línguas e nível de proficiência',
+        ),
         icon: Icons.translate,
         color: const Color(0xFF00838F),
         route: '/languages',
@@ -194,27 +191,23 @@ class HomePage extends ConsumerWidget {
     ];
   }
 
-  Future<void> _editTitle(
-      BuildContext context, WidgetRef ref, String? currentTitle) async {
+  Future<void> _editTitle(BuildContext context, WidgetRef ref, String? currentTitle) async {
     final controller = TextEditingController(text: currentTitle);
     final newTitle = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.drive_file_rename_outline),
-        title: const Text('Renomear Currículo'),
+        title: Text(context.tr('Renomear Currículo')),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Título',
-            hintText: 'Ex: Currículo 2025',
+          decoration: InputDecoration(
+            labelText: context.tr('Título'),
+            hintText: context.tr('Ex: Currículo 2025'),
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancelar'))),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
             onPressed: () {
@@ -222,7 +215,7 @@ class HomePage extends ConsumerWidget {
                 Navigator.pop(context, controller.text.trim());
               }
             },
-            child: const Text('Salvar'),
+            child: Text(context.tr('Salvar')),
           ),
         ],
       ),
@@ -232,9 +225,7 @@ class HomePage extends ConsumerWidget {
       final currentResume = ref.read(currentCurriculoServiceProvider);
       if (currentResume != null) {
         final updatedResume = currentResume.copyWith(title: newTitle);
-        ref
-            .read(currentCurriculoServiceProvider.notifier)
-            .updateResume(updatedResume);
+        ref.read(currentCurriculoServiceProvider.notifier).updateResume(updatedResume);
       }
     }
   }
@@ -287,10 +278,7 @@ class _ProgressHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            scheme.primary,
-            Color.lerp(scheme.primary, const Color(0xFF00B4D8), 0.45)!,
-          ],
+          colors: [scheme.primary, Color.lerp(scheme.primary, const Color(0xFF00B4D8), 0.45)!],
         ),
       ),
       child: Column(
@@ -298,18 +286,16 @@ class _ProgressHeader extends StatelessWidget {
         children: [
           Text(
             firstName.isNotEmpty
-                ? 'Olá, $firstName!'
-                : 'Vamos montar seu currículo',
+                ? context.tr('Olá, {name}!', {'name': firstName})
+                : context.tr('Vamos montar seu currículo'),
             style: theme.textTheme.titleLarge?.copyWith(color: onColor),
           ),
           const SizedBox(height: 4),
           Text(
             nextStep == null
-                ? 'Tudo preenchido! Seu currículo está pronto para exportar.'
-                : 'Próximo passo: $nextStep',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: onColor.withValues(alpha: 0.9),
-            ),
+                ? context.tr('Tudo preenchido! Seu currículo está pronto para exportar.')
+                : context.tr('Próximo passo: {step}', {'step': nextStep}),
+            style: theme.textTheme.bodyMedium?.copyWith(color: onColor.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 20),
           Row(
@@ -334,10 +320,8 @@ class _ProgressHeader extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '$completed de $total seções concluídas',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: onColor.withValues(alpha: 0.85),
-            ),
+            context.tr('{done} de {total} seções concluídas', {'done': completed, 'total': total}),
+            style: theme.textTheme.labelMedium?.copyWith(color: onColor.withValues(alpha: 0.85)),
           ),
         ],
       ),
@@ -364,19 +348,16 @@ class _ImportBanner extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              IconBadge(
-                  icon: Icons.document_scanner_outlined,
-                  color: scheme.secondary),
+              IconBadge(icon: Icons.document_scanner_outlined, color: scheme.secondary),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Já tem um currículo?',
-                        style: theme.textTheme.titleSmall),
+                    Text(context.tr('Já tem um currículo?'), style: theme.textTheme.titleSmall),
                     const SizedBox(height: 2),
                     Text(
-                      'Importe uma foto ou PDF e preencha automaticamente.',
+                      context.tr('Importe uma foto ou PDF e preencha automaticamente.'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSecondaryContainer,
                       ),
@@ -421,9 +402,7 @@ class _SectionTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       section.subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),

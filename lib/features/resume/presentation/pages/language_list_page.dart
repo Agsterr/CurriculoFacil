@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -39,18 +40,18 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
     }
   }
 
-  String _proficiencyLabel(LanguageProficiency p) {
+  String _proficiencyLabel(BuildContext context, LanguageProficiency p) {
     switch (p) {
       case LanguageProficiency.basic:
-        return 'Básico';
+        return context.tr('Básico');
       case LanguageProficiency.intermediate:
-        return 'Intermediário';
+        return context.tr('Intermediário');
       case LanguageProficiency.advanced:
-        return 'Avançado';
+        return context.tr('Avançado');
       case LanguageProficiency.fluent:
-        return 'Fluente';
+        return context.tr('Fluente');
       case LanguageProficiency.native:
-        return 'Nativo';
+        return context.tr('Nativo');
     }
   }
 
@@ -63,25 +64,25 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Idiomas'),
+        title: Text(context.tr('Idiomas')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           FormSectionCard(
-            title: 'Adicionar idioma',
+            title: context.tr('Adicionar idioma'),
             icon: Icons.add_circle_outline,
             children: [
               SpeechTextField(
                 controller: _controller,
-                labelText: 'Idioma',
-                hintText: 'Ex: Inglês, Espanhol',
+                labelText: context.tr('Idioma'),
+                hintText: context.tr('Ex: Inglês, Espanhol'),
                 prefixIcon: Icons.translate,
                 onSubmitted: (_) => _addLanguage(),
               ),
               const SizedBox(height: 16),
               Text(
-                'Nível de proficiência',
+                context.tr('Nível de proficiência'),
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -93,7 +94,7 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
                 children: [
                   for (final p in LanguageProficiency.values)
                     ChoiceChip(
-                      label: Text(_proficiencyLabel(p)),
+                      label: Text(_proficiencyLabel(context, p)),
                       selected: _selectedProficiency == p,
                       onSelected: (_) =>
                           setState(() => _selectedProficiency = p),
@@ -104,27 +105,27 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
               FilledButton.icon(
                 onPressed: _addLanguage,
                 icon: const Icon(Icons.add),
-                label: const Text('Adicionar Idioma'),
+                label: Text(context.tr('Adicionar Idioma')),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (languages.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 24),
               child: EmptyState(
                 icon: Icons.translate,
-                title: 'Nenhum idioma ainda',
-                message: 'Adicione os idiomas que você domina e o seu nível.',
+                title: context.tr('Nenhum idioma ainda'),
+                message: context.tr('Adicione os idiomas que você domina e o seu nível.'),
               ),
             )
           else ...[
-            SectionTitle('Seus idiomas (${languages.length})',
+            SectionTitle(context.tr('Seus idiomas ({n})', {'n': languages.length}),
                 icon: Icons.check_circle_outline),
             for (final language in languages) ...[
               _LanguageCard(
                 language: language,
-                label: _proficiencyLabel(language.proficiency),
+                label: _proficiencyLabel(context, language.proficiency),
                 onDelete: () => ref
                     .read(currentCurriculoServiceProvider.notifier)
                     .removeLanguage(language.id),
@@ -207,7 +208,7 @@ class _LanguageCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Remover',
+              tooltip: context.tr('Remover'),
               icon: Icon(Icons.delete_outline, color: scheme.error),
               onPressed: onDelete,
             ),

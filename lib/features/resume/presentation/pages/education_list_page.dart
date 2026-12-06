@@ -1,3 +1,4 @@
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -18,15 +19,15 @@ class EducationListPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Formação Acadêmica'),
+        title: Text(context.tr('Formação Acadêmica')),
       ),
       body: educations.isEmpty
           ? EmptyState(
               icon: Icons.school_outlined,
-              title: 'Nenhuma formação ainda',
+              title: context.tr('Nenhuma formação ainda'),
               message:
-                  'Inclua ensino médio, técnico, graduação, pós ou cursos relevantes.',
-              actionLabel: 'Adicionar Formação',
+                  context.tr('Inclua ensino médio, técnico, graduação, pós ou cursos relevantes.'),
+              actionLabel: context.tr('Adicionar Formação'),
               onAction: () => _openForm(context),
             )
           : ListView.separated(
@@ -44,7 +45,7 @@ class EducationListPage extends ConsumerWidget {
                   subtitle: field != null && field.isNotEmpty
                       ? '${education.degree} em $field'
                       : education.degree,
-                  period: _period(education),
+                  period: _period(context, education),
                   needsReview: !education.isConfirmed,
                   onEdit: () => _openForm(context, education: education),
                   onDelete: () => _confirmDelete(context, ref, education.id),
@@ -57,18 +58,18 @@ class EducationListPage extends ConsumerWidget {
           : FloatingActionButton.extended(
               onPressed: () => _openForm(context),
               icon: const Icon(Icons.add),
-              label: const Text('Adicionar'),
+              label: Text(context.tr('Adicionar')),
             ),
     );
   }
 
-  String _period(Education education) {
-    String format(DateTime date) => DateFormat('yyyy', 'pt_BR').format(date);
+  String _period(BuildContext context, Education education) {
+    String format(DateTime date) => DateFormat('yyyy', context.lang.locale.toString()).format(date);
     final end = education.isCurrent
-        ? 'Cursando'
+        ? context.tr('Cursando')
         : education.endDate != null
             ? format(education.endDate!)
-            : 'Atual';
+            : context.tr('Atual');
     return '${format(education.startDate)} – $end';
   }
 
@@ -84,7 +85,7 @@ class EducationListPage extends ConsumerWidget {
   Future<void> _confirmDelete(
       BuildContext context, WidgetRef ref, String id) async {
     if (await confirmDestructive(context,
-        title: 'Remover formação?', confirmLabel: 'Remover')) {
+        title: context.tr('Remover formação?'), confirmLabel: 'Remover')) {
       ref.read(currentCurriculoServiceProvider.notifier).removeEducation(id);
     }
   }

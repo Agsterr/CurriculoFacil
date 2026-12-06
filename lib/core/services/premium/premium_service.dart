@@ -7,11 +7,11 @@ import '../../providers/storage_provider.dart';
 
 /// Id do produto "Remover anúncios" (compra única, não consumível).
 /// Crie com este mesmo id em Play Console > Monetizar > Produtos no app,
-/// e defina lá o preço (R$ 40,00).
+/// e defina lá o preço (R$ 9,90).
 const removeAdsProductId = 'remove_ads';
 
 /// Preço mostrado enquanto a loja não respondeu.
-const removeAdsFallbackPrice = 'R\$ 40,00';
+const removeAdsFallbackPrice = 'R\$ 9,90';
 
 const _prefsKey = 'premium_no_ads';
 
@@ -19,7 +19,7 @@ class PremiumState {
   /// Já comprou: sem anúncios para sempre.
   final bool isPremium;
 
-  /// Preço vindo da loja (ex.: "R$ 40,00").
+  /// Preço vindo da loja (ex.: "R$ 9,90").
   final String price;
 
   /// Compra em andamento.

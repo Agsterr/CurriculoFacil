@@ -1,11 +1,13 @@
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:curriculofacil/core/theme/app_theme.dart';
 import 'package:curriculofacil/features/resume/presentation/pages/guided_flow_page.dart';
 import 'package:curriculofacil/features/resume/presentation/pages/home_page.dart';
 import 'package:curriculofacil/services/curriculo_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../support/capture.dart';
 import '../support/sample.dart';
@@ -14,7 +16,21 @@ import '../support/screenshot.dart';
 /// Gera as imagens da Play Store e o ícone:
 ///   PLAY_DIR=docs/play-store SHOTS_DIR=/tmp/curriculo_shots flutter test test/shots/play_store_test.dart
 /// (os PDFs de exemplo vêm de pdfs_test.dart + pdftoppm; veja docs/play-store/README.md)
-final playDir = Platform.environment['PLAY_DIR'] ?? '$shotsDir/play-store';
+final _basePlayDir = Platform.environment['PLAY_DIR'] ?? '$shotsDir/play-store';
+
+/// Idioma das imagens (PLAY_LANG=pt|en|es). pt grava em PLAY_DIR; en e es, em PLAY_DIR/en e PLAY_DIR/es.
+final _lang = AppLang.fromCode(Platform.environment['PLAY_LANG']);
+final playDir = _lang == AppLang.pt ? _basePlayDir : '$_basePlayDir/${_lang.code}';
+
+/// Sufixo dos PNGs dos PDFs de exemplo (pdfs_test.dart grava pdf_<modelo>_<idioma>.pdf).
+final _sfx = _lang == AppLang.pt ? '' : '_${_lang.code}';
+
+/// Texto das imagens no idioma escolhido.
+String _t(String pt, String en, String es) => switch (_lang) {
+      AppLang.pt => pt,
+      AppLang.en => en,
+      AppLang.es => es,
+    };
 
 const _blue = Color(0xFF1E3FFF);
 const _violet = Color(0xFF6D28D9);
@@ -110,6 +126,9 @@ Widget _phone({required Widget screen, required double width, double h = 740}) {
             data: MediaQueryData(size: Size(w, h), devicePixelRatio: 3),
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
+              locale: _lang.locale,
+              supportedLocales: [for (final l in AppLang.values) l.locale],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
               theme: AppTheme.lightTheme,
               home: screen,
             ),
@@ -177,12 +196,12 @@ void main() {
   setUpAll(loadRealFonts);
   final cur = [
     currentCurriculoServiceProvider
-        .overrideWith(() => FakeCurrent(sampleResume(templateId: 'executive', primaryColor: 0xFF0F3D63))),
+        .overrideWith(() => FakeCurrent(sampleResume(templateId: 'executive', primaryColor: 0xFF0F3D63, language: _lang.code))),
   ];
   const phoneSize = Size(360, 640);
 
   // ---- ícone ----------------------------------------------------------
-  testWidgets('icone', (t) async {
+  if (_lang == AppLang.pt) testWidgets('icone', (t) async {
     // Loja (512×512, quadrado; a Play arredonda sozinha).
     await capture(t, '$playDir/icone-512.png',
         Container(decoration: const BoxDecoration(gradient: _grad), child: const Center(child: _Symbol(380))),
@@ -207,9 +226,9 @@ void main() {
 
   // ---- gráfico de recursos (1024×500) --------------------------------
   testWidgets('grafico de recursos', (t) async {
-    final a = await loadImage(t, '$shotsDir/p_ats-1.png');
-    final b = await loadImage(t, '$shotsDir/p_executive-1.png');
-    final c = await loadImage(t, '$shotsDir/p_creative-1.png');
+    final a = await loadImage(t, '$shotsDir/p_ats$_sfx-1.png');
+    final b = await loadImage(t, '$shotsDir/p_executive$_sfx-1.png');
+    final c = await loadImage(t, '$shotsDir/p_creative$_sfx-1.png');
     Widget page(ui.Image img, double angle, double dx, double dy) => Positioned(
           right: dx,
           top: dy,
@@ -263,7 +282,7 @@ void main() {
                           decoration: TextDecoration.none)),
                 ]),
                 const SizedBox(height: 22),
-                const Text('Seu currículo pronto\nem poucos minutos',
+                Text(_t('Seu currículo pronto\nem poucos minutos', 'Your resume ready\nin minutes', 'Tu currículum listo\nen pocos minutos'),
                     style: TextStyle(
                         fontFamily: 'Roboto',
                         color: Colors.white,
@@ -272,7 +291,7 @@ void main() {
                         fontWeight: FontWeight.w900,
                         decoration: TextDecoration.none)),
                 const SizedBox(height: 16),
-                Text('Passo a passo, 6 modelos e PDF\npronto para as vagas',
+                Text(_t('Passo a passo, 6 modelos e PDF\npronto para as vagas', 'Step by step, 6 styles and a PDF\nready for job applications', 'Paso a paso, 6 modelos y PDF\nlisto para las vacantes'),
                     style: TextStyle(
                         fontFamily: 'Roboto',
                         color: Colors.white.withValues(alpha: 0.92),
@@ -294,27 +313,32 @@ void main() {
   final shots = <(String, String, String, Widget)>[
     (
       '1-passo-a-passo',
-      'Monte seu currículo\npasso a passo',
-      'Uma pergunta de cada vez',
+      _t('Monte seu currículo\npasso a passo', 'Build your resume\nstep by step', 'Crea tu currículum\npaso a paso'),
+      _t('Uma pergunta de cada vez', 'One question at a time', 'Una pregunta a la vez'),
       const GuidedFlowPage(startAt: GuideStep.name)
     ),
     (
       '2-facil-de-usar',
-      'Toque, responda\ne pronto',
-      'Botões grandes, letras fáceis',
+      _t('Toque, responda\ne pronto', 'Tap, answer\nand done', 'Toca, responde\ny listo'),
+      _t('Botões grandes, letras fáceis', 'Big buttons, easy-to-read text', 'Botones grandes, letras fáciles'),
       const GuidedFlowPage(startAt: GuideStep.hasExperience)
     ),
     (
       '3-escolha-modelo',
-      '6 modelos para\nescolher',
-      'Do mais sério ao mais criativo',
+      _t('6 modelos para\nescolher', '6 styles to\nchoose from', '6 modelos para\nelegir'),
+      _t('Do mais sério ao mais criativo', 'From classic to creative', 'Del más serio al más creativo'),
       const GuidedFlowPage(startAt: GuideStep.style)
     ),
-    ('4-ats', 'Passe pelos robôs\nde seleção (ATS)', 'Nota e dicas para seu currículo', const HomePage()),
+    (
+      '4-ats',
+      _t('Passe pelos robôs\nde seleção (ATS)', 'Pass the hiring\nrobots (ATS)', 'Supera los robots\nde selección (ATS)'),
+      _t('Nota e dicas para seu currículo', 'A score and tips for your resume', 'Nota y consejos para tu currículum'),
+      const HomePage()
+    ),
     (
       '5-pronto',
-      'Currículo pronto!\nBaixe em PDF',
-      'Salve, envie ou imprima',
+      _t('Currículo pronto!\nBaixe em PDF', 'Resume ready!\nDownload the PDF', '¡Currículum listo!\nDescarga el PDF'),
+      _t('Salve, envie ou imprima', 'Save, send or print', 'Guarda, envía o imprime'),
       const GuidedFlowPage(startAt: GuideStep.done)
     ),
   ];
@@ -328,9 +352,9 @@ void main() {
 
   testWidgets('captura 6-modelos (currículos)', (t) async {
     final imgs = [
-      await loadImage(t, '$shotsDir/p_modern-1.png'),
-      await loadImage(t, '$shotsDir/p_executive-1.png'),
-      await loadImage(t, '$shotsDir/p_creative-1.png'),
+      await loadImage(t, '$shotsDir/p_modern$_sfx-1.png'),
+      await loadImage(t, '$shotsDir/p_executive$_sfx-1.png'),
+      await loadImage(t, '$shotsDir/p_creative$_sfx-1.png'),
     ];
     Widget card(ui.Image i, double angle, double l, double top) => Positioned(
           left: l,
@@ -356,12 +380,12 @@ void main() {
       Container(
         decoration: const BoxDecoration(gradient: _grad),
         child: Stack(clipBehavior: Clip.hardEdge, children: [
-          const Positioned(
+          Positioned(
             left: 24,
             right: 24,
             top: 34,
             child: Column(children: [
-              Text('Currículos bonitos\ne profissionais',
+              Text(_t('Currículos bonitos\ne profissionais', 'Beautiful, professional\nresumes', 'Currículums bonitos\ny profesionales'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontFamily: 'Roboto',
@@ -371,7 +395,7 @@ void main() {
                       height: 1.1,
                       decoration: TextDecoration.none)),
               SizedBox(height: 8),
-              Text('ATS, Moderno, Executivo, Criativo e mais',
+              Text(_t('ATS, Moderno, Executivo, Criativo e mais', 'ATS, Modern, Executive, Creative and more', 'ATS, Moderno, Ejecutivo, Creativo y más'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontFamily: 'Roboto',

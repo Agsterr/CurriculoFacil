@@ -12,6 +12,7 @@ import 'core/services/ads/ad_service.dart';
 import 'core/services/premium/premium_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/storage_provider.dart';
+import 'core/services/monetization_service.dart';
 
 Future<void> main() async {
   // ZoneGuard for error catching
@@ -19,13 +20,22 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     // Security: Load Env
-    await dotenv.load(fileName: ".env");
-
+    // Opcional: sem o arquivo (ou se ele falhar) o app abre do mesmo jeito; nada depende dele.
+    try {
+      await dotenv.load(fileName: ".env");
+    } catch (e) {
+      debugPrint("Sem .env: $e");
+      dotenv.testLoad(fileInput: "");
+    }
+    
     // Initialize Local DB for Desktop
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
+
+    // Anúncios (consentimento + SDK) sem travar a abertura do app
+    unawaited(AdsService.start());
 
     // Initialize SharedPreferences
     final prefs = await SharedPreferences.getInstance();

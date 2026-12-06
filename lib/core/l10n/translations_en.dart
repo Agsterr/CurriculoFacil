@@ -375,6 +375,7 @@ const Map<String, String> translationsEn = {
   'Você está sem anúncios': 'You are ad-free',
   'Currículo sem anúncios': 'Ad-free resume',
   'Fechar': 'Close',
+  'Remover anúncios': 'Remove ads',
   'Remover anúncios por {price}': 'Remove ads for {price}',
   'Já comprei. Restaurar compra': 'Already bought. Restore purchase',
   'Baixe e imprima seus currículos direto, sem anúncio':

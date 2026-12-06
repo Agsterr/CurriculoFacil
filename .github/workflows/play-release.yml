@@ -20,7 +20,7 @@ on:
         default: alpha
         options: [internal, alpha, beta, production]
       status:
-        description: "auto = variável PLAY_RELEASE_STATUS (padrão draft). draft até a 1ª aprovação, depois completed"
+        description: "auto = variável PLAY_RELEASE_STATUS (padrão completed) (a 1ª versão já foi aprovada); use draft só para testar"
         type: choice
         default: auto
         options: [auto, draft, completed]
@@ -34,7 +34,7 @@ permissions:
 
 env:
   PACKAGE: com.focodevsistemas.curriculofacil
-  RELEASE_STATUS: ${{ (github.event.inputs.status != '' && github.event.inputs.status != 'auto') && github.event.inputs.status || vars.PLAY_RELEASE_STATUS || 'draft' }}
+  RELEASE_STATUS: ${{ (github.event.inputs.status != '' && github.event.inputs.status != 'auto') && github.event.inputs.status || vars.PLAY_RELEASE_STATUS || 'completed' }}
   TRACK: ${{ github.event.inputs.track || vars.PLAY_TRACK || 'alpha' }}
 
 jobs:
@@ -60,11 +60,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.0
           cache: true
 
       - name: Assinatura (chave de upload)
@@ -87,12 +88,22 @@ jobs:
           PROPS
 
       - name: Build AAB
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER: ${{ secrets.ADMOB_BANNER }}
+          ADMOB_INTERSTITIAL: ${{ secrets.ADMOB_INTERSTITIAL }}
         run: |
           set -euo pipefail
+          # So repassa o que existe: vazio apagaria o ID de teste e o app fecharia ao abrir.
+          DEFINES=()
+          add() { [ -n "$2" ] && DEFINES+=(--dart-define="$1=$2") || true; }
+          add ADMOB_BANNER "$ADMOB_BANNER"
+          add ADMOB_INTERSTITIAL "$ADMOB_INTERSTITIAL"
+          [ -n "$ADMOB_APP_ID" ] && export ORG_GRADLE_PROJECT_admobAppId="$ADMOB_APP_ID" || true
           flutter pub get
           flutter build appbundle --release \
             --build-name=${{ steps.version.outputs.name }} \
-            --build-number=${{ steps.version.outputs.code }}
+            --build-number=${{ steps.version.outputs.code }} "${DEFINES[@]}"
 
       - name: Guardar AAB
         uses: actions/upload-artifact@v4

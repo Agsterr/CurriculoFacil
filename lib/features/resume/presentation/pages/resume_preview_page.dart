@@ -1,8 +1,11 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
+
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
+
 import '../../../../core/services/ads/ad_service.dart';
 import '../../../../core/services/ads/export_gate.dart';
 import '../../../../core/services/pdf/pdf_generator_service.dart';
@@ -10,6 +13,7 @@ import '../../../../core/services/premium/premium_service.dart';
 import '../widgets/remove_ads_sheet.dart';
 import '../../../../core/services/pdf/template_catalog.dart';
 import '../../../../services/curriculo_service.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/app_ui.dart';
 import '../../domain/services/ats_analyzer.dart';
 import '../widgets/ats_widgets.dart';
@@ -104,17 +108,21 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
             selectedId: resume.style.templateId,
             color: Color(resume.style.primaryColor),
             thumbWidth: 50,
-            onSelected: (t) => notifier.updateStyle(resume.style.copyWith(
-              templateId: t.id,
-              // Estilo novo sugere a própria cor se ainda estava na do anterior.
-              primaryColor: resume.style.primaryColor ==
-                      TemplateCatalog.byId(resume.style.templateId).suggestedColor
-                  ? t.suggestedColor
-                  : resume.style.primaryColor,
-            )),
+            onSelected: (t) => notifier.updateStyle(
+              resume.style.copyWith(
+                templateId: t.id,
+                // Estilo novo sugere a própria cor se ainda estava na do anterior.
+                primaryColor:
+                    resume.style.primaryColor ==
+                        TemplateCatalog.byId(resume.style.templateId).suggestedColor
+                    ? t.suggestedColor
+                    : resume.style.primaryColor,
+              ),
+            ),
           ),
           Expanded(
-            child: widget.previewOverride ??
+            child:
+                widget.previewOverride ??
                 PdfPreview(
                   build: (format) =>
                       _pdf.generate(resume, format: format, showDraftIndications: draft),
@@ -122,82 +130,94 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
                   canChangeOrientation: false,
                   canChangePageFormat: false,
                   canDebug: false,
-                  scrollViewDecoration:
-                      BoxDecoration(color: theme.colorScheme.surfaceContainerHigh),
+                  scrollViewDecoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHigh,
+                  ),
                   loadingWidget: const Center(child: CircularProgressIndicator()),
                   pdfFileName: fileName,
                 ),
           ),
         ],
       ),
-      bottomNavigationBar: BottomActionBar(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AdBanner(),
+          BottomActionBar(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _AtsChip(
-                  report: report,
-                  onTap: () => AtsSheet.show(context, report),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _export(() async {
-                              await Printing.sharePdf(
-                                bytes: Uint8List.fromList(await bytes()),
-                                filename: fileName,
+                Row(
+                  children: [
+                    _AtsChip(report: report, onTap: () => AtsSheet.show(context, report)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () => _export(() async {
+                                await Printing.sharePdf(
+                                  bytes: Uint8List.fromList(await bytes()),
+                                  filename: fileName,
+                                );
+                              }),
+                        icon: _busy
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2.5),
+                              )
+                            : const Icon(Icons.download_rounded),
+                        label: Text(_busy ? context.tr('Preparando...') : context.tr('Baixar PDF')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton.filledTonal(
+                      tooltip: context.tr('Imprimir'),
+                      onPressed: _busy
+                          ? null
+                          : () => _export(() async {
+                              await Printing.layoutPdf(
+                                name: fileName,
+                                onLayout: (format) => _pdf.generate(
+                                  resume,
+                                  format: format,
+                                  showDraftIndications: draft,
+                                ),
                               );
                             }),
-                    icon: _busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : const Icon(Icons.download_rounded),
-                    label: Text(_busy ? context.tr('Preparando...') : context.tr('Baixar PDF')),
+                      icon: const Icon(Icons.print_outlined),
+                      style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                if (premium.isPremium)
+                  Text(
+                    context.tr('Sem anúncios. Obrigado por apoiar o app!'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  TextButton(
+                    onPressed: () => RemoveAdsSheet.show(context),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(40),
+                      textStyle: const TextStyle(fontSize: 14),
+                    ),
+                    child: Text(
+                      context.tr(
+                        'Um anúncio abre antes do download. Remover por {price} (uma vez só)',
+                        {'price': premium.price},
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                IconButton.filledTonal(
-                  tooltip: context.tr('Imprimir'),
-                  onPressed: _busy
-                      ? null
-                      : () => _export(() async {
-                            await Printing.layoutPdf(
-                              name: fileName,
-                              onLayout: (format) => _pdf.generate(resume,
-                                  format: format, showDraftIndications: draft),
-                            );
-                          }),
-                  icon: const Icon(Icons.print_outlined),
-                  style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
-                ),
               ],
             ),
-            const SizedBox(height: 2),
-            if (premium.isPremium)
-              Text(
-                context.tr('Sem anúncios. Obrigado por apoiar o app!'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              )
-            else
-              TextButton(
-                onPressed: () => RemoveAdsSheet.show(context),
-                style: TextButton.styleFrom(
-                    minimumSize: const Size.fromHeight(40),
-                    textStyle: const TextStyle(fontSize: 14)),
-                child: Text(context.tr(
-                    'Um anúncio abre antes do download. Remover por {price} (uma vez só)',
-                    {'price': premium.price})),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -237,8 +257,10 @@ class _AtsChip extends StatelessWidget {
             children: [
               ScoreRing(score: report.score, size: 34),
               const SizedBox(width: 6),
-              Text(context.tr('ATS'),
-                  style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
+              Text(
+                context.tr('ATS'),
+                style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13),
+              ),
             ],
           ),
         ),

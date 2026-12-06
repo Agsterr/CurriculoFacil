@@ -37,19 +37,24 @@
 # referenced by Flutter but not used if deferred components are not enabled.
 -dontwarn com.google.android.play.core.**
 
-# ML Kit (OCR): o R8 removia/renomeava componentes que o MlKitInitProvider monta por reflexão
-# e o app fechava ao abrir ("Unsatisfied dependency for component ... mlkit.vision.text").
+# ML Kit: o registrador de componentes liga as classes por reflexao. Sem estas regras o R8 as remove
+# e o app cai na abertura (MlKitInitProvider: "Unsatisfied dependency for component").
 -keep class com.google.mlkit.** { *; }
 -keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class com.google.android.gms.vision.** { *; }
 -keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
--keep class com.google.firebase.components.** { *; }
--keep class com.google.android.odml.** { *; }
--keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class * implements com.google.firebase.components.ComponentRegistrarProcessor { *; }
+-keepclassmembers class * { @com.google.android.gms.common.annotation.KeepName *; }
+-keep @com.google.android.gms.common.annotation.KeepName class * { *; }
 
-# 2ª queda na abertura: o R8 removia o WorkDatabase_Impl (Room) usado pelo WorkManager das bibliotecas.
-# Várias bibliotecas (ML Kit, WorkManager, anúncios) usam reflexão; em vez de caçar uma a uma, não encolhe as delas.
--keep class androidx.** { *; }
--keep class com.google.** { *; }
+# WorkManager / Room (usados pelo ML Kit e pelos anuncios): o banco e criado por reflexao
+# (WorkDatabase_Impl). Sem estas regras o R8 o remove e o app cai na abertura.
 -keep class * extends androidx.room.RoomDatabase { *; }
--dontwarn androidx.**
--dontwarn com.google.**
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * extends androidx.startup.Initializer { *; }
+-keep class * extends androidx.work.Worker { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keepclassmembers class * extends androidx.work.ListenableWorker { public <init>(...); }
+-dontwarn androidx.work.**

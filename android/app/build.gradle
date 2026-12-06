@@ -55,6 +55,8 @@ android {
         targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+        // ID do app no AdMob: -PadmobAppId (CI) ou o ID de teste do Google
+        manifestPlaceholders += [admobAppId: project.findProperty('admobAppId') ?: 'ca-app-pub-3940256099942544~3347511713']
     }
 
     signingConfigs {

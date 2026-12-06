@@ -10,9 +10,6 @@
 
     <!-- Required for AdMob -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
-    <!-- Required for Image Picker (Gallery) -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
    <application
         android:label="Currículo Fácil"
@@ -21,7 +18,7 @@
         <!-- AdMob App ID (Test ID - Replace with real ID in production) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="${admobAppId}"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

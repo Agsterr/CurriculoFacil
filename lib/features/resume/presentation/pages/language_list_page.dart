@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../models/curriculo_model.dart';
@@ -63,7 +64,7 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
     final languages = resume?.languages ?? [];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(context.tr('Idiomas')),
       ),
       body: ListView(

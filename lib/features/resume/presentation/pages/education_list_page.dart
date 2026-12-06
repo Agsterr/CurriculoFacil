@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../models/curriculo_model.dart';
@@ -18,7 +19,7 @@ class EducationListPage extends ConsumerWidget {
     final educations = resume?.education ?? [];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(context.tr('Formação Acadêmica')),
       ),
       body: educations.isEmpty

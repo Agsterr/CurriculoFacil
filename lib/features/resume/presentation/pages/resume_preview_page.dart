@@ -3,6 +3,7 @@ import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
@@ -75,7 +76,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.tr('Pré-visualização'))),
+        appBar: GradientAppBar(title: Text(context.tr('Pré-visualização'))),
         body: EmptyState(
           icon: Icons.visibility_off_outlined,
           title: context.tr('Nada para visualizar'),
@@ -92,7 +93,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
     Future<List<int>> bytes() => _pdf.generate(resume, showDraftIndications: draft);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(context.tr('Seu currículo')),
         actions: [
           IconButton(

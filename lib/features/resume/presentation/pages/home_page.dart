@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -21,7 +22,7 @@ class HomePage extends ConsumerWidget {
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.tr('Editor'))),
+        appBar: GradientAppBar(title: Text(context.tr('Editor'))),
         body: EmptyState(
           icon: Icons.description_outlined,
           title: context.tr('Nenhum currículo selecionado'),
@@ -38,7 +39,7 @@ class HomePage extends ConsumerWidget {
     final nextSection = sections.where((s) => !s.done).firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(
           resume.title.isNotEmpty ? resume.title : context.tr('Novo Currículo'),
           overflow: TextOverflow.ellipsis,

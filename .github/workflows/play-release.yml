@@ -20,7 +20,7 @@ on:
         default: alpha
         options: [internal, alpha, beta, production]
       status:
-        description: "auto = variável PLAY_RELEASE_STATUS (padrão draft). draft até a 1ª aprovação, depois completed"
+        description: "auto = variável PLAY_RELEASE_STATUS (padrão completed) (a 1ª versão já foi aprovada); use draft só para testar"
         type: choice
         default: auto
         options: [auto, draft, completed]
@@ -34,7 +34,7 @@ permissions:
 
 env:
   PACKAGE: com.focodevsistemas.curriculofacil
-  RELEASE_STATUS: ${{ (github.event.inputs.status != '' && github.event.inputs.status != 'auto') && github.event.inputs.status || vars.PLAY_RELEASE_STATUS || 'draft' }}
+  RELEASE_STATUS: ${{ (github.event.inputs.status != '' && github.event.inputs.status != 'auto') && github.event.inputs.status || vars.PLAY_RELEASE_STATUS || 'completed' }}
   TRACK: ${{ github.event.inputs.track || vars.PLAY_TRACK || 'alpha' }}
 
 jobs:

@@ -46,3 +46,15 @@
 -keep class * implements com.google.firebase.components.ComponentRegistrarProcessor { *; }
 -keepclassmembers class * { @com.google.android.gms.common.annotation.KeepName *; }
 -keep @com.google.android.gms.common.annotation.KeepName class * { *; }
+
+# WorkManager / Room (usados pelo ML Kit e pelos anuncios): o banco e criado por reflexao
+# (WorkDatabase_Impl). Sem estas regras o R8 o remove e o app cai na abertura.
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * extends androidx.startup.Initializer { *; }
+-keep class * extends androidx.work.Worker { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keepclassmembers class * extends androidx.work.ListenableWorker { public <init>(...); }
+-dontwarn androidx.work.**

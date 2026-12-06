@@ -20,8 +20,14 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
 
     // Security: Load Env
-    await dotenv.load(fileName: ".env");
-
+    // Opcional: sem o arquivo (ou se ele falhar) o app abre do mesmo jeito; nada depende dele.
+    try {
+      await dotenv.load(fileName: ".env");
+    } catch (e) {
+      debugPrint("Sem .env: $e");
+      dotenv.testLoad(fileInput: "");
+    }
+    
     // Initialize Local DB for Desktop
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       sqfliteFfiInit();

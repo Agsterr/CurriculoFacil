@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'ad_consent.dart';
 
 /// Anúncio de tela cheia exibido quando a pessoa baixa/compartilha/imprime o PDF.
 abstract class AdService {
@@ -20,7 +21,10 @@ const _testInterstitialAndroid = 'ca-app-pub-3940256099942544/1033173712';
 const _testInterstitialIos = 'ca-app-pub-3940256099942544/4411468910';
 
 class AdMobAdService implements AdService {
-  AdMobAdService({this.waitForLoad = const Duration(seconds: 4)});
+  AdMobAdService({this.waitForLoad = const Duration(seconds: 4), AdConsent? consent})
+      : _consent = consent ?? UmpAdConsent();
+
+  final AdConsent _consent;
 
   /// Tempo máximo esperando o anúncio carregar quando a pessoa já tocou em baixar.
   final Duration waitForLoad;
@@ -54,6 +58,8 @@ class AdMobAdService implements AdService {
     if (running != null) return running.future;
     final done = _loading = Completer<void>();
     try {
+      // Antes do primeiro anúncio: aviso de consentimento, quando exigido.
+      if (!await _consent.gather()) return;
       await _init();
       final loaded = Completer<InterstitialAd?>();
       await InterstitialAd.load(

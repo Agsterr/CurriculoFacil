@@ -36,3 +36,13 @@
 # Prevent R8 from complaining about missing Play Core classes (SplitInstall, etc.)
 # referenced by Flutter but not used if deferred components are not enabled.
 -dontwarn com.google.android.play.core.**
+
+# ML Kit: o registrador de componentes liga as classes por reflexao. Sem estas regras o R8 as remove
+# e o app cai na abertura (MlKitInitProvider: "Unsatisfied dependency for component").
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class com.google.android.gms.vision.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrarProcessor { *; }
+-keepclassmembers class * { @com.google.android.gms.common.annotation.KeepName *; }
+-keep @com.google.android.gms.common.annotation.KeepName class * { *; }

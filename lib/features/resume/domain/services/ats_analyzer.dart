@@ -148,7 +148,7 @@ class AtsAnalyzer {
 
     // Layout (10)
     final info = TemplateCatalog.byId(r.style.templateId);
-    final photo = r.style.showPhoto && info.usesPhoto && (p.photoPath?.isNotEmpty ?? false);
+    final photo = r.style.showPhoto && !r.style.international && info.usesPhoto && (p.photoPath?.isNotEmpty ?? false);
     final layoutStatus = !info.atsFriendly
         ? AtsStatus.warning
         : photo
@@ -165,6 +165,15 @@ class AtsAnalyzer {
               : 'Layout simples, em ordem de leitura.',
       {'name': trLang(lang, info.name)},
     );
+
+    // Mercado (5): vagas no exterior pedem currículo sem foto, idade ou endereço completo.
+    if (r.style.international) {
+      add(AtsStatus.ok, 5, 'Formato internacional',
+          'Sem foto e só com a cidade, como pedem EUA, Canadá e Reino Unido. Use números nos resultados (ex.: "aumentei as vendas em 30%").');
+    } else if (lang != AppLang.pt || r.style.language != 'pt') {
+      add(AtsStatus.warning, 5, 'Formato internacional',
+          'Para vagas no exterior (EUA, Canadá, Reino Unido), ative "Formato internacional" em Personalizar: tira a foto e o endereço completo.');
+    }
 
     return AtsReport(points.round().clamp(0, 100), checks, lang);
   }

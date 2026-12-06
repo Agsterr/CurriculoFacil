@@ -28,18 +28,22 @@ Olhe os PNGs antes de enviar para a loja.
 
 ## Textos sugeridos (pt-BR)
 
-**Nome (até 30):** Currículo Fácil
+**Nome (até 30):** Currículo Fácil: Modelos PDF
 
-**Descrição curta (até 80):** Monte seu currículo passo a passo e baixe em PDF. Fácil para todos.
+**Descrição curta (até 80):** Currículo grátis em PDF: modelos prontos, passo a passo e nota ATS
 
 **Descrição completa:**
-Crie um currículo profissional direto no celular, sem complicação. O Currículo Fácil faz uma pergunta de cada vez, com letras e botões grandes, e monta tudo para você.
+Faça seu currículo grátis em minutos e baixe em PDF, direto no celular. O Currículo Fácil faz uma pergunta de cada vez, com letras e botões grandes, e monta tudo para você.
+
+Ideal para quem busca o primeiro emprego, quer mudar de área ou não tem computador.
 
 • Passo a passo guiado: responda e toque em continuar
 • Preencha falando: use o microfone em vez de digitar
-• 6 modelos prontos: ATS, Moderno, Executivo, Criativo, Clássico e Minimalista
+• 6 modelos de currículo prontos: ATS, Moderno, Executivo, Criativo, Clássico e Minimalista
 • Modelo ATS: layout simples, lido sem erro pelos sistemas de seleção das empresas
 • Nota ATS com dicas para melhorar seu currículo
+• Formato internacional: sem foto e só com a cidade, como pedem vagas nos EUA, Canadá e Europa
+• Currículo em português, inglês e espanhol
 • Importe um currículo antigo por foto
 • Baixe em PDF, compartilhe ou imprima
 • Funciona sem internet e seus dados ficam no seu celular
@@ -56,16 +60,18 @@ Grátis, com um anúncio antes do download. Quer tirar os anúncios? Compra úni
 
 **Nome (até 30):** Currículo Fácil: Resume Maker
 
-**Descrição curta (até 80):** Build your resume step by step and download it as a PDF. Easy for everyone.
+**Descrição curta (até 80):** Free resume maker: ready templates, step by step guide and ATS score, in PDF
 
 **Descrição completa:**
-Create a professional resume right on your phone, with no hassle. Currículo Fácil asks one question at a time, with big letters and buttons, and builds everything for you.
+Make a free professional resume in minutes and download it as a PDF, right on your phone. Currículo Fácil asks one question at a time, with big letters and buttons, and builds everything for you.
 
 • Guided step by step: answer and tap continue
 • Fill it in by voice: use the microphone instead of typing
 • 6 ready-made styles: ATS, Modern, Executive, Creative, Classic and Minimalist
 • ATS style: a simple layout that company screening systems read without errors
 • ATS score with tips to improve your resume
+• International format: no photo and city only, as US, Canada and UK employers expect
+• Resume in English, Portuguese and Spanish
 • Import an old resume from a photo
 • Download as PDF, share or print
 • Works offline and your data stays on your phone
@@ -76,16 +82,18 @@ Free, with one ad before the download. Want to remove the ads? One-time purchase
 
 **Nombre (hasta 30):** Currículo Fácil: Crear CV
 
-**Descripción corta (hasta 80):** Crea tu currículum paso a paso y descárgalo en PDF. Fácil para todos.
+**Descripción corta (hasta 80):** Currículum gratis en PDF: modelos listos, paso a paso y nota ATS
 
 **Descripción completa:**
-Crea un currículum profesional directo en tu celular, sin complicaciones. Currículo Fácil hace una pregunta a la vez, con letras y botones grandes, y arma todo por ti.
+Crea tu currículum profesional gratis en minutos y descárgalo en PDF, directo en tu celular. Currículo Fácil hace una pregunta a la vez, con letras y botones grandes, y arma todo por ti.
 
 • Paso a paso guiado: responde y toca continuar
 • Rellena hablando: usa el micrófono en lugar de escribir
 • 6 modelos listos: ATS, Moderno, Ejecutivo, Creativo, Clásico y Minimalista
 • Modelo ATS: diseño simple, leído sin errores por los sistemas de selección de las empresas
 • Nota ATS con consejos para mejorar tu currículum
+• Formato internacional: sin foto y solo con la ciudad, como piden las empresas de EE. UU., Canadá y Europa
+• Currículum en español, inglés y portugués
 • Importa un currículum antiguo desde una foto
 • Descarga en PDF, comparte o imprime
 • Funciona sin internet y tus datos se quedan en tu celular

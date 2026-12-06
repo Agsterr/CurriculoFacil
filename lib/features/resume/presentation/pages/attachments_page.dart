@@ -2,6 +2,7 @@ import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:open_file/open_file.dart';
@@ -90,7 +91,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
     final oldResumePath = personalData.oldResumePath;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(context.tr('Anexos e Arquivos')),
       ),
       body: SingleChildScrollView(

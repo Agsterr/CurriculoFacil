@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../services/curriculo_service.dart';
@@ -23,7 +24,7 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
 
     if (resume == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.tr('Dados Pessoais'))),
+        appBar: GradientAppBar(title: Text(context.tr('Dados Pessoais'))),
         body: EmptyState(
           icon: Icons.description_outlined,
           title: context.tr('Nenhum currículo selecionado'),
@@ -38,7 +39,7 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(context.tr('Dados Pessoais')),
       ),
       body: Form(

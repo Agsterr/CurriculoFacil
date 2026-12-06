@@ -24,4 +24,14 @@ void main() {
     final layout = report.checks.firstWhere((c) => c.title.startsWith('Layout'));
     expect(layout.status, AtsStatus.warning);
   });
+
+  test('formato internacional: currículo em inglês sem ele avisa; com ele fica ok', () {
+    final base = sampleResume(templateId: 'ats');
+    final en = base.copyWith(style: base.style.copyWith(language: 'en'));
+    var check = AtsAnalyzer.analyze(en).checks.firstWhere((c) => c.title.contains('international') || c.title.contains('internacional'));
+    expect(check.status, AtsStatus.warning);
+    final intl = en.copyWith(style: en.style.copyWith(international: true));
+    check = AtsAnalyzer.analyze(intl).checks.firstWhere((c) => c.title.contains('international') || c.title.contains('internacional'));
+    expect(check.status, AtsStatus.ok);
+  });
 }

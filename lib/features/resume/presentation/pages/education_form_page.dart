@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
@@ -119,7 +120,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
     final isEditing = widget.education != null;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(isEditing ? context.tr('Editar Formação') : context.tr('Nova Formação')),
       ),
       body: Form(

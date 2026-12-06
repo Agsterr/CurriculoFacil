@@ -192,6 +192,7 @@ _$ResumeStyleImpl _$$ResumeStyleImplFromJson(Map<String, dynamic> json) =>
       showPhoto: json['showPhoto'] as bool? ?? true,
       fontFamily: json['fontFamily'] as String? ?? 'Roboto',
       language: json['language'] as String? ?? 'pt',
+      international: json['international'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$ResumeStyleImplToJson(_$ResumeStyleImpl instance) =>
@@ -204,4 +205,5 @@ Map<String, dynamic> _$$ResumeStyleImplToJson(_$ResumeStyleImpl instance) =>
       'showPhoto': instance.showPhoto,
       'fontFamily': instance.fontFamily,
       'language': instance.language,
+      'international': instance.international,
     };

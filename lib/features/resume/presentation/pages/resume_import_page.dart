@@ -1,6 +1,7 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
@@ -145,7 +146,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('Importar Currículo'))),
+      appBar: GradientAppBar(title: Text(context.tr('Importar Currículo'))),
       body: _isLoading
           ? Center(
               child: Column(

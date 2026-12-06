@@ -94,6 +94,7 @@ class ResumeContent {
 
   /// Endereço completo (rua, bairro, cidade). Cai no campo antigo se preciso.
   String get fullAddress {
+    if (resume.style.international) return location;
     final street = [
       person.street?.trim() ?? '',
       person.number?.trim() ?? '',
@@ -205,7 +206,7 @@ class PdfCtx {
   }) async {
     pw.MemoryImage? photo;
     final path = resume.personalData.photoPath;
-    if (resume.style.showPhoto && path != null && path.isNotEmpty) {
+    if (resume.style.showPhoto && !resume.style.international && path != null && path.isNotEmpty) {
       try {
         final file = File(path);
         if (await file.exists()) photo = pw.MemoryImage(await file.readAsBytes());

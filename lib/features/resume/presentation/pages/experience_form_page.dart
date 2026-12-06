@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
@@ -136,7 +137,7 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
     final isEditing = widget.experience != null;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
         title: Text(isEditing ? context.tr('Editar Experiência') : context.tr('Nova Experiência')),
       ),
       body: Form(

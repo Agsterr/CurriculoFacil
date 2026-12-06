@@ -68,15 +68,16 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: isDark ? 0 : 3,
+        shadowColor: const Color(0xFF1E3FFF).withValues(alpha: 0.12),
         margin: EdgeInsets.zero,
         color: isDark ? scheme.surfaceContainerHigh : Colors.white,
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: isDark ? 0.4 : 0.6),
+            color: scheme.outlineVariant.withValues(alpha: isDark ? 0.4 : 0.35),
           ),
         ),
       ),

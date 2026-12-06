@@ -125,6 +125,7 @@ class ResumeStyle with _$ResumeStyle {
     @Default(true) bool showPhoto,
     @Default('Roboto') String fontFamily,
     @Default('pt') String language, // idioma do PDF: pt, en, es
+    @Default(false) bool international, // formato EUA/Europa: sem foto e só cidade
   }) = _ResumeStyle;
 
   factory ResumeStyle.fromJson(Map<String, dynamic> json) =>

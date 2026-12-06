@@ -125,7 +125,15 @@ class ResumeCustomizationSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             _buildSectionTitle(context, context.tr('Opções de Visualização')),
-            if (TemplateCatalog.byId(style.templateId).usesPhoto)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.tr('Formato internacional')),
+              subtitle: Text(context.tr(
+                  'Para vagas nos EUA, Canadá e Europa: sem foto e só com a cidade.')),
+              value: style.international,
+              onChanged: (val) => notifier.updateStyle(style.copyWith(international: val)),
+            ),
+            if (TemplateCatalog.byId(style.templateId).usesPhoto && !style.international)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(context.tr('Exibir Foto')),
@@ -144,7 +152,10 @@ class ResumeCustomizationSheet extends ConsumerWidget {
               onPressed: () {
                 // Reset to default
                 notifier.updateStyle(
-                    ResumeStyle(templateId: style.templateId, language: style.language));
+                    ResumeStyle(
+                        templateId: style.templateId,
+                        language: style.language,
+                        international: style.international));
               },
               icon: const Icon(Icons.refresh),
               label: Text(context.tr('Restaurar Padrão')),

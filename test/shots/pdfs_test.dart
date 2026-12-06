@@ -13,7 +13,7 @@ void main() {
     for (final id in ids) {
       test('pdf $id $lang', () async {
         final bytes = await PdfGeneratorService().generate(
-            sampleResume(templateId: id, language: lang),
+            sampleResume(templateId: id, language: lang, international: Platform.environment['INTL'] == '1'),
             format: PdfPageFormat.a4);
         final f =
             File('$shotsDir/pdf_${id}${lang == 'pt' ? '' : '_$lang'}.pdf');

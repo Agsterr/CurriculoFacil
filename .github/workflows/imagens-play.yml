@@ -1,0 +1,47 @@
+name: Imagens da Play (en/es)
+
+# Gera as capturas e o gráfico da ficha da Play em inglês e espanhol e guarda em Artifacts.
+# Rode em Actions > Run workflow. Depois baixe o artifact "imagens-play" e copie para docs/play-store/.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+
+      - name: poppler (PDF para PNG)
+        run: sudo apt-get update -y && sudo apt-get install -y poppler-utils
+
+      - name: Gerar imagens
+        run: |
+          set -euo pipefail
+          export SHOTS_DIR="$RUNNER_TEMP/shots" PLAY_DIR="$PWD/docs/play-store"
+          export FONT_DIR="$(dirname "$(readlink -f "$(which flutter)")")/cache/artifacts/material_fonts"
+          flutter pub get
+          LANGS=en,es TEMPLATES=ats,modern,executive,creative flutter test test/shots/pdfs_test.dart
+          for l in en es; do
+            for t in ats modern executive creative; do
+              pdftoppm -r 110 -png -singlefile "$SHOTS_DIR/pdf_${t}_${l}.pdf" "$SHOTS_DIR/p_${t}_${l}-1"
+            done
+            PLAY_LANG=$l flutter test test/shots/play_store_test.dart
+          done
+          ls -R docs/play-store
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imagens-play
+          path: |
+            docs/play-store/en
+            docs/play-store/es

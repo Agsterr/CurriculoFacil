@@ -51,7 +51,7 @@ class ExperienceListPage extends ConsumerWidget {
                 );
               },
             ),
-      bottomNavigationBar: const AdBanner(),
+      bottomNavigationBar: const AdBanner(large: true),
       floatingActionButton: experiences.isEmpty
           ? null
           : FloatingActionButton.extended(

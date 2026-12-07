@@ -103,7 +103,7 @@ class HomePage extends ConsumerWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdBanner(),
+          const AdBanner(large: true),
           BottomActionBar(
             child: FilledButton.icon(
               onPressed: () => context.push('/preview'),

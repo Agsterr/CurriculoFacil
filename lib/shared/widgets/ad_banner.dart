@@ -5,10 +5,15 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../core/services/monetization_service.dart';
 import '../../core/services/premium/premium_service.dart';
 
-/// Banner adaptativo do AdMob (largura da tela). Some sozinho para usuários premium,
-/// fora do Android ou se o anúncio falhar.
+/// Banner do AdMob fixo no pé da tela (pequeno 320x50 ou grande adaptativo). Some sozinho para usuários
+/// premium, fora do Android ou se o anúncio falhar. Enquanto carrega, reserva a altura
+/// para a tela não pular.
 class AdBanner extends ConsumerStatefulWidget {
-  const AdBanner({super.key});
+  /// [large]: banner adaptativo grande (rende mais); para telas de leitura/lista.
+  /// Sem ele, banner pequeno 320x50 (formulários e passo a passo).
+  const AdBanner({super.key, this.large = false});
+
+  final bool large;
 
   @override
   ConsumerState<AdBanner> createState() => _AdBannerState();
@@ -18,6 +23,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
   BannerAd? _ad;
   bool _loaded = false;
   bool _requested = false;
+  bool _failed = false;
 
   @override
   void didChangeDependencies() {
@@ -28,7 +34,9 @@ class _AdBannerState extends ConsumerState<AdBanner> {
   }
 
   Future<void> _load(int width) async {
-    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+    AdSize? size = AdSize.banner;
+    if (widget.large)
+      size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
     if (!mounted || size == null) return;
     final ad = BannerAd(
       adUnitId: AdsConfig.bannerId,
@@ -40,7 +48,12 @@ class _AdBannerState extends ConsumerState<AdBanner> {
         },
         onAdFailedToLoad: (ad, _) {
           ad.dispose();
-          if (mounted) setState(() => _ad = null);
+          if (mounted) {
+            setState(() {
+              _ad = null;
+              _failed = true;
+            });
+          }
         },
       ),
     );
@@ -58,13 +71,23 @@ class _AdBannerState extends ConsumerState<AdBanner> {
   Widget build(BuildContext context) {
     final premium = ref.watch(premiumProvider).isPremium;
     final ad = _ad;
-    if (premium || ad == null || !_loaded) return const SizedBox.shrink();
+    if (premium || !AdsConfig.supported) return const SizedBox.shrink();
+    if (ad == null) {
+      // Ainda não pediu ou falhou: sem anúncio, sem espaço.
+      return _requested && !_failed
+          ? SizedBox(height: widget.large ? 100 : 50)
+          : const SizedBox.shrink();
+    }
     return SafeArea(
       top: false,
-      child: SizedBox(
-        width: ad.size.width.toDouble(),
-        height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
+      child: Center(
+        heightFactor: 1,
+        child: SizedBox(
+          width: ad.size.width.toDouble(),
+          height: ad.size.height.toDouble(),
+          // Carregando: espaço reservado e sem desenhar o anúncio.
+          child: _loaded ? AdWidget(ad: ad) : null,
+        ),
       ),
     );
   }

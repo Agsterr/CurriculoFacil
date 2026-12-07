@@ -53,7 +53,7 @@ class EducationListPage extends ConsumerWidget {
                 );
               },
             ),
-      bottomNavigationBar: const AdBanner(),
+      bottomNavigationBar: const AdBanner(large: true),
       floatingActionButton: educations.isEmpty
           ? null
           : FloatingActionButton.extended(

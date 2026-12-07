@@ -20,7 +20,7 @@ class ResumeListPage extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      bottomNavigationBar: const AdBanner(),
+      bottomNavigationBar: const AdBanner(large: true),
       body: resumeListAsync.when(
         data: (resumes) {
           return CustomScrollView(

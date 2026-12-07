@@ -5,11 +5,15 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../core/services/monetization_service.dart';
 import '../../core/services/premium/premium_service.dart';
 
-/// Banner pequeno (320x50) do AdMob, fixo no pé da tela. Some sozinho para usuários
+/// Banner do AdMob fixo no pé da tela (pequeno 320x50 ou grande adaptativo). Some sozinho para usuários
 /// premium, fora do Android ou se o anúncio falhar. Enquanto carrega, reserva a altura
 /// para a tela não pular.
 class AdBanner extends ConsumerStatefulWidget {
-  const AdBanner({super.key});
+  /// [large]: banner adaptativo grande (rende mais); para telas de leitura/lista.
+  /// Sem ele, banner pequeno 320x50 (formulários e passo a passo).
+  const AdBanner({super.key, this.large = false});
+
+  final bool large;
 
   @override
   ConsumerState<AdBanner> createState() => _AdBannerState();
@@ -26,13 +30,17 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     super.didChangeDependencies();
     if (_requested || !AdsConfig.supported) return;
     _requested = true;
-    _load();
+    _load(MediaQuery.of(context).size.width.truncate());
   }
 
-  Future<void> _load() async {
+  Future<void> _load(int width) async {
+    AdSize? size = AdSize.banner;
+    if (widget.large)
+      size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+    if (!mounted || size == null) return;
     final ad = BannerAd(
       adUnitId: AdsConfig.bannerId,
-      size: AdSize.banner,
+      size: size,
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
@@ -66,7 +74,9 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     if (premium || !AdsConfig.supported) return const SizedBox.shrink();
     if (ad == null) {
       // Ainda não pediu ou falhou: sem anúncio, sem espaço.
-      return _requested && !_failed ? const SizedBox(height: 50) : const SizedBox.shrink();
+      return _requested && !_failed
+          ? SizedBox(height: widget.large ? 100 : 50)
+          : const SizedBox.shrink();
     }
     return SafeArea(
       top: false,

@@ -143,7 +143,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdBanner(),
+          const AdBanner(large: true),
           BottomActionBar(
             child: Column(
               mainAxisSize: MainAxisSize.min,

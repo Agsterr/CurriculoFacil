@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
@@ -401,6 +402,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             ),
           ),
         ),
+        bottomNavigationBar: AdBanner(key: ValueKey('ad-${_step.name}')),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

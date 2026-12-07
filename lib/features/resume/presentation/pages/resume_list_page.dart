@@ -1,6 +1,7 @@
 import '../../../../shared/widgets/language_button.dart';
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -19,6 +20,7 @@ class ResumeListPage extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
+      bottomNavigationBar: const AdBanner(),
       body: resumeListAsync.when(
         data: (resumes) {
           return CustomScrollView(

@@ -31,6 +31,7 @@ void main() {
     });
     for (final step in [
       GuideStep.welcome,
+      GuideStep.goal,
       GuideStep.headline,
       GuideStep.hasExperience,
       GuideStep.experienceForm,

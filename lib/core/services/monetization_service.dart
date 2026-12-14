@@ -31,6 +31,9 @@ class AdsService {
   static InterstitialAd? _interstitial;
   static Completer<void>? _loading;
 
+  /// Verdadeiro depois de [start] quando o consentimento permite pedir anúncios.
+  static bool get canRequestAds => _canRequest;
+
   /// Chamado uma vez na abertura do app. Nunca lança: anúncio não pode derrubar o app.
   /// Chamadas seguintes devolvem o mesmo Future (dá para esperar o SDK ficar pronto).
   static Future<void> start() => _starting ??= _start();

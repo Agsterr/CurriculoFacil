@@ -87,6 +87,24 @@ jobs:
           storeFile=upload-keystore.jks
           PROPS
 
+      - name: Conferir que os anúncios são os verdadeiros
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER: ${{ secrets.ADMOB_BANNER }}
+          ADMOB_INTERSTITIAL: ${{ secrets.ADMOB_INTERSTITIAL }}
+        run: |
+          set -euo pipefail
+          # ca-app-pub-3940256099942544 é a conta de teste do Google: não gera receita.
+          for nome in ADMOB_APP_ID ADMOB_BANNER ADMOB_INTERSTITIAL; do
+            valor="${!nome}"
+            case "$valor" in
+              "") echo "::error::Secret $nome vazio: sairia com anúncio de teste."; exit 1 ;;
+              ca-app-pub-3940256099942544*) echo "::error::Secret $nome tem o ID de teste do Google."; exit 1 ;;
+              ca-app-pub-*) echo "$nome: ID verdadeiro" ;;
+              *) echo "::error::Secret $nome não parece um ID do AdMob."; exit 1 ;;
+            esac
+          done
+
       - name: Build AAB
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}

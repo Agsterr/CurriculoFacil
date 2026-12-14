@@ -1,3 +1,4 @@
+import '../../../../core/utils/pdf_file_name.dart';
 import 'package:curriculofacil/core/l10n/tr.dart';
 
 import 'dart:typed_data';
@@ -87,8 +88,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
 
     final report = AtsAnalyzer.analyze(resume, lang: context.lang);
     final notifier = ref.read(currentCurriculoServiceProvider.notifier);
-    final fileName =
-        'curriculo-${resume.personalData.fullName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-')}.pdf';
+    final fileName = pdfFileName(resume.personalData.fullName);
 
     Future<List<int>> bytes() => _pdf.generate(resume, showDraftIndications: draft);
 

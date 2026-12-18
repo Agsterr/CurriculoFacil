@@ -12,6 +12,8 @@ class SpeechTextField extends StatefulWidget {
   final String? Function(String?)? validator;
   final void Function(String)? onSubmitted;
   final Widget? suffixAction;
+  final String? errorText;
+  final FocusNode? focusNode;
 
   const SpeechTextField({
     super.key,
@@ -22,6 +24,8 @@ class SpeechTextField extends StatefulWidget {
     this.validator,
     this.onSubmitted,
     this.suffixAction,
+    this.errorText,
+    this.focusNode,
   });
 
   @override
@@ -142,7 +146,10 @@ class _SpeechTextFieldState extends State<SpeechTextField> {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
+      focusNode: widget.focusNode,
       decoration: InputDecoration(
+        errorText: widget.errorText,
+        errorMaxLines: 3,
         labelText: widget.labelText,
         hintText: widget.hintText,
         prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,

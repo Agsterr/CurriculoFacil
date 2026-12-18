@@ -73,6 +73,25 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   final _history = <GuideStep>[];
   String? _error;
 
+  /// Campo com erro: a mensagem aparece dentro dele (o teclado não cobre) e ele recebe o foco.
+  TextEditingController? _errorField;
+  String _errorFieldText = '';
+  final _nodes = <TextEditingController, FocusNode>{};
+
+  FocusNode _nodeOf(TextEditingController c) =>
+      _nodes.putIfAbsent(c, FocusNode.new);
+
+  void _clearFieldError() {
+    final f = _errorField;
+    if (f != null && f.text != _errorFieldText && mounted) {
+      setState(() {
+        _errorField = null;
+        _error = null;
+        _errorField = null;
+      });
+    }
+  }
+
   // Campos de texto (preenchidos com o que já existe no currículo).
   final _name = TextEditingController();
   final _headline = TextEditingController();
@@ -123,6 +142,18 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       _school.text = '';
     }
     _step = widget.startAt ?? _initialStep(r);
+    for (final c in [
+      _name,
+      _headline,
+      _email,
+      _phone,
+      _city,
+      _company,
+      _role,
+      _school
+    ]) {
+      c.addListener(_clearFieldError);
+    }
   }
 
   GuideStep _initialStep(Resume? r) {
@@ -141,6 +172,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
 
   @override
   void dispose() {
+    for (final n in _nodes.values) {
+      n.dispose();
+    }
     for (final c in [
       _name, _headline, _email, _phone, _city, _state, _summary, //
       _company, _role, _desc, _school, _course, _skill, _otherLang,
@@ -158,6 +192,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       _history.add(_step);
       _step = next;
       _error = null;
+      _errorField = null;
     });
   }
 
@@ -170,11 +205,28 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     setState(() {
       _step = _history.removeLast();
       _error = null;
+      _errorField = null;
     });
   }
 
-  bool _fail(String message) {
-    setState(() => _error = context.tr(message));
+  bool _fail(String message, [TextEditingController? field]) {
+    setState(() {
+      _error = context.tr(message);
+      _errorField = field;
+      _errorFieldText = field?.text ?? '';
+    });
+    if (field != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final node = _nodeOf(field);
+        node.requestFocus();
+        final ctx = node.context;
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx,
+              alignment: 0.3, duration: const Duration(milliseconds: 250));
+        }
+      });
+    }
     return false;
   }
 
@@ -189,7 +241,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   void _saveName() {
     final v = _name.text.trim();
     if (v.split(RegExp(r'\s+')).length < 2) {
-      _fail('Escreva seu nome e sobrenome para continuar.');
+      _fail('Escreva seu nome e sobrenome para continuar.', _name);
       return;
     }
     _n.updatePersonalData(_p.copyWith(fullName: v));
@@ -199,7 +251,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   void _saveHeadline() {
     final v = _headline.text.trim();
     if (v.isEmpty) {
-      _fail('Escreva o tipo de trabalho que você procura.');
+      _fail('Escreva o tipo de trabalho que você procura.', _headline);
       return;
     }
     _n.updatePersonalData(_p.copyWith(headline: v));
@@ -210,11 +262,11 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     final mail = _email.text.trim();
     final phone = _phone.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(mail)) {
-      _fail('Confira o e-mail. Exemplo: maria@gmail.com');
+      _fail('Confira o e-mail. Exemplo: maria@gmail.com', _email);
       return;
     }
     if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
-      _fail('Confira o telefone. Escreva com o DDD.');
+      _fail('Confira o telefone. Escreva com o DDD.', _phone);
       return;
     }
     _n.updatePersonalData(_p.copyWith(email: mail, phone: phone));
@@ -224,7 +276,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   void _saveCity() {
     final c = _city.text.trim();
     if (c.isEmpty) {
-      _fail('Escreva o nome da sua cidade.');
+      _fail('Escreva o nome da sua cidade.', _city);
       return;
     }
     final uf = _state.text.trim().toUpperCase();
@@ -242,11 +294,11 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
 
   void _saveExperience() {
     if (_company.text.trim().isEmpty) {
-      _fail('Escreva o nome da empresa.');
+      _fail('Escreva o nome da empresa.', _company);
       return;
     }
     if (_role.text.trim().isEmpty) {
-      _fail('Escreva qual era o seu cargo ou função.');
+      _fail('Escreva qual era o seu cargo ou função.', _role);
       return;
     }
     final start = DateTime(_expStartYear, _expStartMonth);
@@ -273,7 +325,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       return;
     }
     if (_school.text.trim().isEmpty) {
-      _fail('Escreva o nome da escola ou faculdade.');
+      _fail('Escreva o nome da escola ou faculdade.', _school);
       return;
     }
     if (!_eduCurrent && _eduEndYear < _eduStartYear) {
@@ -349,6 +401,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     setState(() {
       _summary.text = GuidedHelpers.draftSummary(r, lang: context.lang);
       _error = null;
+      _errorField = null;
     });
   }
 
@@ -640,7 +693,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
               ),
               const SizedBox(height: 20),
               ...children,
-              if (_error != null) ...[
+              if (_error != null && _errorField == null) ...[
                 const SizedBox(height: 14),
                 _ErrorBox(_error!),
               ],
@@ -716,10 +769,13 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             controller: c,
             labelText: context.tr(label),
             prefixIcon: icon,
+            focusNode: _nodeOf(c),
+            errorText: _errorField == c ? _error : null,
             onSubmitted: onDone == null ? null : (_) => onDone(),
           )
         : TextField(
             controller: c,
+            focusNode: _nodeOf(c),
             keyboardType: keyboard ??
                 (maxLines > 1 ? TextInputType.multiline : TextInputType.text),
             textCapitalization: caps,
@@ -730,15 +786,27 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             onSubmitted: onDone == null ? null : (_) => onDone(),
             decoration: InputDecoration(
               labelText: context.tr(label),
+              errorText: _errorField == c ? _error : null,
+              errorMaxLines: 3,
               prefixIcon: icon == null ? null : Icon(icon, size: 28),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               alignLabelWithHint: maxLines > 1,
             ),
           );
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: field,
+      child: Theme(
+        // Aviso de erro maior, para ler com facilidade.
+        data: theme.copyWith(
+          inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            errorStyle: TextStyle(
+                fontSize: 17, fontWeight: FontWeight.w600, color: theme.colorScheme.error),
+          ),
+        ),
+        child: field,
+      ),
     );
   }
 
@@ -939,6 +1007,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                 onSelected: (_) => setState(() {
                   _eduLevel = l;
                   _error = null;
+                  _errorField = null;
                 }),
               ),
           ],
@@ -1064,6 +1133,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                 onSelected: (_) => setState(() {
                   _langName = n;
                   _error = null;
+                  _errorField = null;
                 }),
               ),
           ],

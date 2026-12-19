@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../shared/widgets/app_ui.dart';
+import '../../../../shared/widgets/speech_text_field.dart';
 import '../widgets/profile_image_picker.dart';
 
 class PersonalDataPage extends ConsumerStatefulWidget {
@@ -55,13 +56,11 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
               icon: Icons.badge_outlined,
               children: [
                 // Resume Title
-                TextFormField(
+                SpeechTextField(
                   initialValue: resume.title,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Título do Currículo'),
-                    prefixIcon: Icon(Icons.title),
-                    hintText: context.tr('Ex: Currículo 2025'),
-                  ),
+                  labelText: context.tr('Título do Currículo'),
+                  prefixIcon: Icons.title,
+                  hintText: context.tr('Ex: Currículo 2025'),
                   onChanged: (value) => notifier.updateResume(
                     resume.copyWith(title: value),
                   ),
@@ -69,12 +68,10 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 const SizedBox(height: 16),
 
                 // Full Name
-                TextFormField(
+                SpeechTextField(
                   initialValue: personalData.fullName,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Nome Completo *'),
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
+                  labelText: context.tr('Nome Completo *'),
+                  prefixIcon: Icons.person_outline,
                   textCapitalization: TextCapitalization.words,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -92,15 +89,12 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 const SizedBox(height: 16),
 
                 // Headline (cargo)
-                TextFormField(
+                SpeechTextField(
                   initialValue: personalData.headline,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Cargo ou área de atuação'),
-                    prefixIcon: Icon(Icons.work_outline),
-                    hintText: context.tr('Ex: Desenvolvedora Mobile'),
-                    helperText: context.tr('Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).'),
-                    helperMaxLines: 2,
-                  ),
+                  labelText: context.tr('Cargo ou área de atuação'),
+                  prefixIcon: Icons.work_outline,
+                  hintText: context.tr('Ex: Desenvolvedora Mobile'),
+                  helperText: context.tr('Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).'),
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (value) => notifier.updatePersonalData(
                     personalData.copyWith(headline: value.trim().isEmpty ? null : value),
@@ -138,13 +132,11 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 const SizedBox(height: 16),
 
                 // Phone
-                TextFormField(
+                SpeechTextField(
                   initialValue: personalData.phone,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Telefone / WhatsApp *'),
-                    prefixIcon: Icon(Icons.phone_outlined),
-                    hintText: '(00) 00000-0000',
-                  ),
+                  labelText: context.tr('Telefone / WhatsApp *'),
+                  prefixIcon: Icons.phone_outlined,
+                  hintText: '(00) 00000-0000',
                   keyboardType: TextInputType.phone,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -159,6 +151,7 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                   onChanged: (value) => notifier.updatePersonalData(
                     personalData.copyWith(phone: value),
                   ),
+                  digitsOnly: true,
                 ),
               ],
             ),
@@ -167,49 +160,36 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
               title: context.tr('Endereço'),
               icon: Icons.location_on_outlined,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: TextFormField(
-                        initialValue: personalData.zipCode,
-                        decoration: InputDecoration(
-                          labelText: context.tr('CEP'),
-                          prefixIcon: Icon(Icons.markunread_mailbox_outlined),
-                        ),
-                        keyboardType: TextInputType.number,
-                        onChanged: (value) => notifier.updatePersonalData(
-                          personalData.copyWith(zipCode: value),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 3,
-                      child: TextFormField(
-                        initialValue: personalData.city,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Cidade'),
-                          prefixIcon: Icon(Icons.location_city_outlined),
-                        ),
-                        onChanged: (value) => notifier.updatePersonalData(
-                          personalData.copyWith(city: value),
-                        ),
-                      ),
-                    ),
-                  ],
+                // Um embaixo do outro: com o microfone, lado a lado não cabe em telas de 360 dp.
+                SpeechTextField(
+                  initialValue: personalData.zipCode,
+                  labelText: context.tr('CEP'),
+                  prefixIcon: Icons.markunread_mailbox_outlined,
+                  keyboardType: TextInputType.number,
+                  onChanged: (value) => notifier.updatePersonalData(
+                    personalData.copyWith(zipCode: value),
+                  ),
+                  digitsOnly: true,
+                ),
+                const SizedBox(height: 12),
+                SpeechTextField(
+                  initialValue: personalData.city,
+                  labelText: context.tr('Cidade'),
+                  prefixIcon: Icons.location_city_outlined,
+                  textCapitalization: TextCapitalization.words,
+                  onChanged: (value) => notifier.updatePersonalData(
+                    personalData.copyWith(city: value),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       flex: 3,
-                      child: TextFormField(
+                      child: SpeechTextField(
                         initialValue: personalData.street,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Logradouro / Rua'),
-                          prefixIcon: Icon(Icons.home_outlined),
-                        ),
+                        labelText: context.tr('Logradouro / Rua'),
+                        prefixIcon: Icons.home_outlined,
                         onChanged: (value) => notifier.updatePersonalData(
                           personalData.copyWith(street: value),
                         ),
@@ -235,12 +215,10 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: TextFormField(
+                      child: SpeechTextField(
                         initialValue: personalData.neighborhood,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Bairro'),
-                          prefixIcon: Icon(Icons.holiday_village_outlined),
-                        ),
+                        labelText: context.tr('Bairro'),
+                        prefixIcon: Icons.holiday_village_outlined,
                         onChanged: (value) => notifier.updatePersonalData(
                           personalData.copyWith(neighborhood: value),
                         ),
@@ -299,14 +277,11 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                 const SizedBox(height: 16),
 
                 // Professional Objective
-                TextFormField(
+                SpeechTextField(
                   initialValue: personalData.professionalObjective,
-                  decoration: InputDecoration(
-                    labelText: context.tr('Objetivo Profissional'),
-                    prefixIcon: Icon(Icons.flag_outlined),
-                    hintText: context.tr('Resuma seu objetivo de carreira...'),
-                    alignLabelWithHint: true,
-                  ),
+                  labelText: context.tr('Objetivo Profissional'),
+                  prefixIcon: Icons.flag_outlined,
+                  hintText: context.tr('Resuma seu objetivo de carreira...'),
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (value) => notifier.updatePersonalData(

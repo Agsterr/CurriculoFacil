@@ -11,6 +11,7 @@ import '../../domain/entities/resume_draft.dart';
 import '../../../../services/curriculo_service.dart';
 import '../../../../models/curriculo_model.dart' as model;
 import '../../../../shared/widgets/app_ui.dart';
+import '../../../../shared/widgets/speech_text_field.dart';
 
 class ResumeImportPage extends ConsumerStatefulWidget {
   const ResumeImportPage({super.key});
@@ -216,12 +217,11 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                     title: context.tr('Revise os dados identificados'),
                     icon: Icons.fact_check_outlined,
                     children: [
-                      TextField(
+                      SpeechTextField(
                         controller: _nameController,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Nome Completo'),
-                          prefixIcon: Icon(Icons.person_outline),
-                        ),
+                        labelText: context.tr('Nome Completo'),
+                        prefixIcon: Icons.person_outline,
+                        textCapitalization: TextCapitalization.words,
                       ),
                       const SizedBox(height: 16),
                       TextField(
@@ -232,12 +232,12 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      TextField(
+                      SpeechTextField(
                         controller: _phoneController,
-                        decoration: InputDecoration(
-                          labelText: context.tr('Telefone'),
-                          prefixIcon: Icon(Icons.phone_outlined),
-                        ),
+                        labelText: context.tr('Telefone'),
+                        prefixIcon: Icons.phone_outlined,
+                        keyboardType: TextInputType.phone,
+                        digitsOnly: true,
                       ),
                     ],
                   ),

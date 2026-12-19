@@ -471,4 +471,8 @@ T = {
 'Portfólio': ('Portfolio', 'Portafolio'),
 'em': ('in', 'en'),
 'Em andamento': ('In progress', 'En curso'),
+'Segure o microfone e fale. Solte para parar.': ('Hold the microphone and speak. Release to stop.', 'Mantén pulsado el micrófono y habla. Suelta para parar.'),
+'Segure e fale. Solte para parar.': ('Hold and speak. Release to stop.', 'Mantén pulsado y habla. Suelta para parar.'),
+'Segure e fale': ('Hold and speak', 'Mantén pulsado y habla'),
+'Ouvindo… solte o microfone para parar': ('Listening… release the microphone to stop', 'Escuchando… suelta el micrófono para parar'),
 }

@@ -77,9 +77,28 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   TextEditingController? _errorField;
   String _errorFieldText = '';
   final _nodes = <TextEditingController, FocusNode>{};
+  bool _keyboardOpen = false;
 
-  FocusNode _nodeOf(TextEditingController c) =>
-      _nodes.putIfAbsent(c, FocusNode.new);
+  FocusNode _nodeOf(TextEditingController c) => _nodes.putIfAbsent(c, () {
+        final node = FocusNode();
+        node.addListener(() {
+          if (!node.hasFocus) return;
+          // O teclado sobe e o campo pode ficar atrás dos botões de baixo:
+          // leva o campo para perto do topo da área visível.
+          Future.delayed(const Duration(milliseconds: 350), () {
+            final ctx = node.context;
+            if (!mounted || ctx == null || !ctx.mounted || !node.hasFocus)
+              return;
+            Scrollable.ensureVisible(
+              ctx,
+              alignment: 0.1,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+            );
+          });
+        });
+        return node;
+      });
 
   void _clearFieldError() {
     final f = _errorField;
@@ -452,6 +471,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
       );
     }
 
+    // O Scaffold "consome" o teclado para o corpo, então é aqui que dá para saber se ele está aberto.
+    _keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final n = _stepNumber(_step);
     final content = _content(resume);
     return PopScope(
@@ -492,7 +513,12 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             ),
           ),
         ),
-        bottomNavigationBar: AdBanner(key: ValueKey('ad-${_step.name}')),
+        // Com o teclado aberto o anúncio some (continua carregado) para sobrar espaço ao campo.
+        bottomNavigationBar: Visibility(
+          visible: !_keyboardOpen,
+          maintainState: true,
+          child: AdBanner(key: ValueKey('ad-${_step.name}')),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -578,9 +604,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           title: context.tr('Como as empresas falam com você?'),
           fields: [
             _field(_phone, 'Telefone com DDD',
-                icon: Icons.phone_outlined,
-                keyboard: TextInputType.phone,
-                mic: false),
+                icon: Icons.phone_outlined, keyboard: TextInputType.phone),
             _field(_email, 'E-mail',
                 icon: Icons.email_outlined,
                 keyboard: TextInputType.emailAddress,
@@ -675,11 +699,14 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     VoidCallback? onSkip,
   }) {
     final theme = Theme.of(context);
+    // Teclado aberto (celular pequeno): rodapé compacto, para os botões não taparem o campo.
+    final typing = _keyboardOpen;
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            // Digitando, sobra espaço no fim da lista para o campo poder subir acima dos botões.
+            padding: EdgeInsets.fromLTRB(20, 20, 20, typing ? 220 : 24),
             children: [
               _TutorBubble(tip),
               const SizedBox(height: 22),
@@ -702,7 +729,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         ),
         if (onNext != null)
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            padding: typing
+                ? const EdgeInsets.fromLTRB(20, 8, 20, 8)
+                : const EdgeInsets.fromLTRB(20, 12, 20, 16),
             decoration: BoxDecoration(
               color: theme.scaffoldBackgroundColor,
               border: Border(
@@ -718,7 +747,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                   width: double.infinity,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(64),
+                      minimumSize: Size.fromHeight(typing ? 56 : 64),
                       textStyle: _bt(context, 22, FontWeight.w800),
                     ),
                     onPressed: onNext,
@@ -738,7 +767,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
                     ),
                   ),
                 ),
-                if (onSkip != null)
+                if (onSkip != null && !typing)
                   TextButton(
                     onPressed: onSkip,
                     style: TextButton.styleFrom(
@@ -764,12 +793,23 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
     bool mic = true,
     int maxLines = 1,
   }) {
-    final field = mic && maxLines == 1 && keyboard == null
+    final field = mic
         ? SpeechTextField(
             controller: c,
             labelText: context.tr(label),
             prefixIcon: icon,
             focusNode: _nodeOf(c),
+            keyboardType: keyboard,
+            textCapitalization: caps,
+            textInputAction: maxLines > 1 ? TextInputAction.newline : action,
+            maxLines: maxLines,
+            minLines: maxLines > 1 ? maxLines : 1,
+            style: const TextStyle(fontSize: 22),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            iconSize: 30,
+            micSize: 56,
+            digitsOnly: keyboard == TextInputType.phone,
             errorText: _errorField == c ? _error : null,
             onSubmitted: onDone == null ? null : (_) => onDone(),
           )
@@ -802,7 +842,9 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         data: theme.copyWith(
           inputDecorationTheme: theme.inputDecorationTheme.copyWith(
             errorStyle: TextStyle(
-                fontSize: 17, fontWeight: FontWeight.w600, color: theme.colorScheme.error),
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.error),
           ),
         ),
         child: field,
@@ -963,10 +1005,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         ],
         const SizedBox(height: 18),
         _field(_desc, 'O que você fazia? (uma coisa por linha)',
-            icon: Icons.notes,
-            caps: TextCapitalization.sentences,
-            maxLines: 5,
-            mic: false),
+            icon: Icons.notes, caps: TextCapitalization.sentences, maxLines: 5),
         Text(
           context.tr('Ex.: Atendia clientes no balcão\nOrganizava o estoque'),
           style: const TextStyle(fontSize: 16, color: Colors.black54),
@@ -1074,17 +1113,18 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: TextField(
+              child: SpeechTextField(
                 controller: _skill,
+                labelText: context.tr('Outra habilidade'),
                 style: const TextStyle(fontSize: 22),
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,
+                maxLines: 1,
                 onSubmitted: (_) => _addTypedSkill(),
-                decoration: InputDecoration(
-                  labelText: context.tr('Outra habilidade'),
-                  contentPadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                ),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                iconSize: 30,
+                micSize: 56,
               ),
             ),
             const SizedBox(width: 10),
@@ -1193,8 +1233,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         _field(_summary, 'Seu resumo',
             icon: Icons.flag_outlined,
             caps: TextCapitalization.sentences,
-            maxLines: 6,
-            mic: false),
+            maxLines: 6),
         Text(context.tr('Você pode mudar o texto como quiser.'),
             style: TextStyle(fontSize: 17)),
       ],
@@ -1269,71 +1308,70 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
   Widget _doneStep(Resume r) {
     final theme = Theme.of(context);
     final report = AtsAnalyzer.analyze(r, lang: context.lang);
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-            children: [
-              Center(
-                child: Container(
-                  width: 110,
-                  height: 110,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF16A34A),
-                    shape: BoxShape.circle,
+    // Conteúdo e botões rolam juntos: em celular pequeno ou com fonte grande os botões
+    // não ficam fixos tapando o cartão da nota. Em tela grande os botões ficam no pé.
+    return CustomScrollView(
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+            child: Column(
+              children: [
+                Center(
+                  child: Container(
+                    width: 110,
+                    height: 110,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF16A34A),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.check_rounded,
+                        color: Colors.white, size: 72),
                   ),
-                  child: const Icon(Icons.check_rounded,
-                      color: Colors.white, size: 72),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                context.tr('Parabéns! Seu currículo está pronto.'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                    fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
-              ),
-              const SizedBox(height: 18),
-              AtsScoreCard(
-                report: report,
-                onTap: () => AtsSheet.show(context, report),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                context
-                    .tr('Toque em "Ver e baixar" para conferir e salvar o PDF. '
-                        'Um anúncio rápido abre antes do download.'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, height: 1.3),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(68),
-                  textStyle: _bt(context, 23, FontWeight.w800),
+                const SizedBox(height: 24),
+                Text(
+                  context.tr('Parabéns! Seu currículo está pronto.'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                      fontSize: 30, fontWeight: FontWeight.w800, height: 1.2),
                 ),
-                onPressed: () => context.go('/preview'),
-                icon: const Icon(Icons.picture_as_pdf_outlined, size: 30),
-                label: Text(context.tr('Ver e baixar')),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  textStyle: _bt(context, 19),
+                const SizedBox(height: 18),
+                AtsScoreCard(
+                  report: report,
+                  onTap: () => AtsSheet.show(context, report),
                 ),
-                onPressed: () => context.go('/edit'),
-                child: Text(context.tr('Revisar ou mudar')),
-              ),
-            ],
+                const SizedBox(height: 14),
+                Text(
+                  context.tr(
+                      'Toque em "Ver e baixar" para conferir e salvar o PDF. '
+                      'Um anúncio rápido abre antes do download.'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 18, height: 1.3),
+                ),
+                const SizedBox(height: 24),
+                const Spacer(),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(68),
+                    textStyle: _bt(context, 23, FontWeight.w800),
+                  ),
+                  onPressed: () => context.go('/preview'),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 30),
+                  label: Text(context.tr('Ver e baixar')),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    textStyle: _bt(context, 19),
+                  ),
+                  onPressed: () => context.go('/edit'),
+                  child: Text(context.tr('Revisar ou mudar')),
+                ),
+              ],
+            ),
           ),
         ),
       ],

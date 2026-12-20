@@ -1,6 +1,8 @@
 import '../../../../shared/widgets/language_button.dart';
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/services/monetization_service.dart';
+import 'package:flutter/services.dart';
 import '../../../../shared/widgets/ad_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -162,8 +164,12 @@ class _Hero extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Currículo Fácil',
-                    style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
+                // Segurar o nome mostra o diagnóstico dos anúncios.
+                child: GestureDetector(
+                  onLongPress: () => _showAdsDiagnostics(context),
+                  child: Text('Currículo Fácil',
+                      style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
+                ),
               ),
               const LanguageButton(color: Colors.white),
             ],
@@ -400,4 +406,30 @@ class _Meta extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Diagnóstico dos anúncios (segurar o nome do app): mostra por que um anúncio não apareceu.
+void _showAdsDiagnostics(BuildContext context) {
+  final lines = [
+    'Banner: ${AdsConfig.bannerId}',
+    'Intersticial: ${AdsConfig.interstitialId}',
+    'Pode pedir anúncios: ${AdsService.canRequestAds}',
+    '',
+    ...AdsService.diagnostics.reversed,
+  ];
+  final text = lines.join('\n');
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Diagnóstico dos anúncios'),
+      content: SingleChildScrollView(child: SelectableText(text)),
+      actions: [
+        TextButton(
+          onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+          child: const Text('Copiar'),
+        ),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fechar')),
+      ],
+    ),
+  );
 }

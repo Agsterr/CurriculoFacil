@@ -517,7 +517,7 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
         bottomNavigationBar: Visibility(
           visible: !_keyboardOpen,
           maintainState: true,
-          child: AdBanner(key: ValueKey('ad-${_step.name}')),
+          child: const AdBanner(),
         ),
         body: SafeArea(
           child: Center(

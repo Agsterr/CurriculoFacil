@@ -31,6 +31,20 @@ class AdsService {
   static InterstitialAd? _interstitial;
   static Completer<void>? _loading;
 
+  /// Últimos acontecimentos dos anúncios (consentimento, carregou, falhou e o código do
+  /// erro). Aparecem ao segurar o nome do app na tela inicial, para descobrir no próprio
+  /// celular por que um anúncio não aparece.
+  static final diagnostics = <String>[];
+
+  static void log(String msg) {
+    final t = DateTime.now();
+    final hh = '${t.hour}'.padLeft(2, '0'), mm = '${t.minute}'.padLeft(2, '0');
+    final ss = '${t.second}'.padLeft(2, '0');
+    diagnostics.add('$hh:$mm:$ss $msg');
+    if (diagnostics.length > 30) diagnostics.removeAt(0);
+    debugPrint('Anúncios: $msg');
+  }
+
   /// Verdadeiro depois de [start] quando o consentimento permite pedir anúncios.
   static bool get canRequestAds => _canRequest;
 
@@ -57,7 +71,7 @@ class AdsService {
           if (!done.isCompleted) done.complete();
         },
         (error) {
-          debugPrint('Consentimento: ${error.message}');
+          log('consentimento falhou: ${error.errorCode} ${error.message}');
           consentFailed = true;
           if (!done.isCompleted) done.complete();
         },
@@ -73,12 +87,13 @@ class AdsService {
         _canRequest = status != ConsentStatus.required;
         debugPrint('Consentimento falhou; status=$status, pedir anúncios=$_canRequest');
       }
+      log('consentimento: ${await ConsentInformation.instance.getConsentStatus()}, pode pedir=$_canRequest');
       if (_canRequest) {
         await MobileAds.instance.initialize();
         unawaited(loadInterstitial());
       }
     } catch (e) {
-      debugPrint('Falha ao iniciar anúncios: $e');
+      log('falha ao iniciar: $e');
     }
   }
 
@@ -96,7 +111,7 @@ class AdsService {
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: loaded.complete,
           onAdFailedToLoad: (error) {
-            debugPrint('Intersticial: ${error.message}');
+            log('intersticial falhou: código ${error.code} ${error.message}');
             loaded.complete(null);
           },
         ),

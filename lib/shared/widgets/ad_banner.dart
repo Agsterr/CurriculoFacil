@@ -51,6 +51,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     await AdsService.start();
     if (!mounted) return;
     if (!AdsService.canRequestAds) {
+      AdsService.log('banner não pedido: consentimento não permite');
       setState(() => _failed = true);
       _scheduleRetry();
       return;
@@ -66,10 +67,11 @@ class _AdBannerState extends ConsumerState<AdBanner> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
+          AdsService.log('banner carregou (${size?.width}x${size?.height})');
           if (mounted) setState(() => _loaded = true);
         },
         onAdFailedToLoad: (ad, error) {
-          debugPrint('Banner falhou: ${error.code} ${error.message}');
+          AdsService.log('banner falhou: código ${error.code} ${error.message}');
           ad.dispose();
           if (!mounted) return;
           setState(() {

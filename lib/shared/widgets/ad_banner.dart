@@ -14,9 +14,13 @@ import '../../core/services/premium/premium_service.dart';
 class AdBanner extends ConsumerStatefulWidget {
   /// [large]: banner adaptativo grande (rende mais); para telas de leitura/lista.
   /// Sem ele, banner pequeno 320x50 (formulários e passo a passo).
-  const AdBanner({super.key, this.large = false});
+  const AdBanner({super.key, this.large = false, this.safeBottom = true});
 
   final bool large;
+
+  /// Afasta da barra de navegação do Android. Desligue quando houver outro rodapé
+  /// (botão) embaixo do anúncio, que já cuida disso.
+  final bool safeBottom;
 
   @override
   ConsumerState<AdBanner> createState() => _AdBannerState();
@@ -48,6 +52,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     if (!mounted) return;
     if (!AdsService.canRequestAds) {
       setState(() => _failed = true);
+      _scheduleRetry();
       return;
     }
     AdSize? size = AdSize.banner;
@@ -99,15 +104,25 @@ class _AdBannerState extends ConsumerState<AdBanner> {
   Widget build(BuildContext context) {
     final premium = ref.watch(premiumProvider).isPremium;
     final ad = _ad;
-    if (premium || !AdsConfig.supported) return const SizedBox.shrink();
+    // Sempre dentro de SafeArea: no `bottomNavigationBar` do Scaffold é este widget que
+    // afasta a tela da barra de navegação do Android. Sem anúncio, sem ela, os botões do
+    // rodapé ficavam por baixo da barra.
+    if (premium || !AdsConfig.supported) {
+      return SafeArea(top: false, bottom: widget.safeBottom, child: SizedBox.shrink());
+    }
     if (ad == null) {
       // Ainda não pediu ou falhou: sem anúncio, sem espaço.
-      return _requested && !_failed
-          ? SizedBox(height: widget.large ? 100 : 50)
-          : const SizedBox.shrink();
+      return SafeArea(
+        top: false,
+        bottom: widget.safeBottom,
+        child: _requested && !_failed
+            ? SizedBox(height: widget.large ? 100 : 50)
+            : const SizedBox.shrink(),
+      );
     }
     return SafeArea(
       top: false,
+      bottom: widget.safeBottom,
       child: Center(
         heightFactor: 1,
         child: SizedBox(

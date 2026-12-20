@@ -2,6 +2,7 @@ import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -33,7 +34,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
       if (result != null && result.files.single.path != null) {
         final originalFile = File(result.files.single.path!);
         final savedPath = await _storageService.saveFile(originalFile, 'old_resumes');
-        
+
         final currentResume = ref.read(currentCurriculoServiceProvider);
         if (currentResume != null) {
           final updatedData = currentResume.personalData.copyWith(oldResumePath: savedPath);
@@ -62,7 +63,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
   Future<void> _deleteOldResume(String path) async {
     try {
       await _storageService.deleteFile(path);
-      
+
       final currentResume = ref.read(currentCurriculoServiceProvider);
       if (currentResume != null) {
         final updatedData = currentResume.personalData.copyWith(oldResumePath: null);
@@ -91,6 +92,7 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
     final oldResumePath = personalData.oldResumePath;
 
     return Scaffold(
+      bottomNavigationBar: const AdBanner(),
       appBar: GradientAppBar(
         title: Text(context.tr('Anexos e Arquivos')),
       ),
@@ -111,25 +113,22 @@ class _AttachmentsPageState extends ConsumerState<AttachmentsPage> {
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey),
             ),
-            
             const Divider(height: 40),
-            
             Text(
               context.tr('Currículo Antigo / Referência'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              context.tr('Anexe seu currículo antigo (PDF ou Imagem) para usar como referência ou extrair dados futuramente.'),
+              context.tr(
+                  'Anexe seu currículo antigo (PDF ou Imagem) para usar como referência ou extrair dados futuramente.'),
               style: TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 16),
-            
             if (oldResumePath != null && oldResumePath.isNotEmpty)
               _buildAttachmentCard(oldResumePath)
             else
               _buildUploadButton(),
-              
             if (_isUploading)
               const Padding(
                 padding: EdgeInsets.only(top: 16),

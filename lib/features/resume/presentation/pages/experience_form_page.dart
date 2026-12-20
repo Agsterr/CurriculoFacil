@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -100,8 +101,8 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
       if (!_isCurrent && _endDate != null && _startDate!.isAfter(_endDate!)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  context.tr('A data de início não pode ser posterior à data de término'))),
+              content:
+                  Text(context.tr('A data de início não pode ser posterior à data de término'))),
         );
         return;
       }
@@ -154,16 +155,14 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
                   labelText: context.tr('Cargo *'),
                   hintText: context.tr('Ex: Assistente Administrativo'),
                   prefixIcon: Icons.badge_outlined,
-                  validator: (v) =>
-                      v?.isEmpty == true ? context.tr('Informe o cargo') : null,
+                  validator: (v) => v?.isEmpty == true ? context.tr('Informe o cargo') : null,
                 ),
                 const SizedBox(height: 16),
                 SpeechTextField(
                   controller: _companyController,
                   labelText: context.tr('Empresa *'),
                   prefixIcon: Icons.business_outlined,
-                  validator: (v) =>
-                      v?.isEmpty == true ? context.tr('Informe a empresa') : null,
+                  validator: (v) => v?.isEmpty == true ? context.tr('Informe a empresa') : null,
                 ),
               ],
             ),
@@ -222,8 +221,7 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
                     onTextRecognized: (text) {
                       if (text.isNotEmpty) {
                         final current = _descriptionController.text;
-                        _descriptionController.text =
-                            current.isEmpty ? text : '$current\n$text';
+                        _descriptionController.text = current.isEmpty ? text : '$current\n$text';
                       }
                     },
                   ),
@@ -233,13 +231,20 @@ class _ExperienceFormPageState extends ConsumerState<ExperienceFormPage> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomActionBar(
-        child: FilledButton.icon(
-          onPressed: _save,
-          icon: const Icon(Icons.check),
-          label:
-              Text(isEditing ? context.tr('Salvar Alterações') : context.tr('Adicionar Experiência')),
-        ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AdBanner(safeBottom: false),
+          BottomActionBar(
+            child: FilledButton.icon(
+              onPressed: _save,
+              icon: const Icon(Icons.check),
+              label: Text(isEditing
+                  ? context.tr('Salvar Alterações')
+                  : context.tr('Adicionar Experiência')),
+            ),
+          ),
+        ],
       ),
     );
   }

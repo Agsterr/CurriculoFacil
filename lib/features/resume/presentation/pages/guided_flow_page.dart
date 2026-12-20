@@ -1008,7 +1008,8 @@ class _GuidedFlowPageState extends ConsumerState<GuidedFlowPage> {
             icon: Icons.notes, caps: TextCapitalization.sentences, maxLines: 5),
         Text(
           context.tr('Ex.: Atendia clientes no balcão\nOrganizava o estoque'),
-          style: const TextStyle(fontSize: 16, color: Colors.black54),
+          style: TextStyle(
+              fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );

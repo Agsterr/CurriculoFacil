@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -92,8 +93,7 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
         id: widget.education?.id ?? const Uuid().v4(),
         institution: _institutionController.text,
         degree: _degreeController.text,
-        fieldOfStudy:
-            _fieldController.text.isEmpty ? null : _fieldController.text,
+        fieldOfStudy: _fieldController.text.isEmpty ? null : _fieldController.text,
         startDate: _startDate!,
         endDate: _isCurrent ? null : _endDate,
         isCurrent: _isCurrent,
@@ -136,11 +136,9 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
                   controller: _institutionController,
                   labelText: context.tr('Instituição de Ensino *'),
                   prefixIcon: Icons.account_balance_outlined,
-                  validator: (v) =>
-                      v?.isEmpty == true ? context.tr('Informe a instituição') : null,
+                  validator: (v) => v?.isEmpty == true ? context.tr('Informe a instituição') : null,
                   suffixAction: OCRButton(
-                    onTextRecognized: (text) =>
-                        _institutionController.text = text,
+                    onTextRecognized: (text) => _institutionController.text = text,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -203,12 +201,19 @@ class _EducationFormPageState extends ConsumerState<EducationFormPage> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomActionBar(
-        child: FilledButton.icon(
-          onPressed: _save,
-          icon: const Icon(Icons.check),
-          label: Text(isEditing ? context.tr('Salvar Alterações') : context.tr('Adicionar Formação')),
-        ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AdBanner(safeBottom: false),
+          BottomActionBar(
+            child: FilledButton.icon(
+              onPressed: _save,
+              icon: const Icon(Icons.check),
+              label: Text(
+                  isEditing ? context.tr('Salvar Alterações') : context.tr('Adicionar Formação')),
+            ),
+          ),
+        ],
       ),
     );
   }

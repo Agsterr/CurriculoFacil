@@ -113,8 +113,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
               resume.style.copyWith(
                 templateId: t.id,
                 // Estilo novo sugere a própria cor se ainda estava na do anterior.
-                primaryColor:
-                    resume.style.primaryColor ==
+                primaryColor: resume.style.primaryColor ==
                         TemplateCatalog.byId(resume.style.templateId).suggestedColor
                     ? t.suggestedColor
                     : resume.style.primaryColor,
@@ -122,8 +121,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
             ),
           ),
           Expanded(
-            child:
-                widget.previewOverride ??
+            child: widget.previewOverride ??
                 PdfPreview(
                   build: (format) =>
                       _pdf.generate(resume, format: format, showDraftIndications: draft),
@@ -143,7 +141,7 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdBanner(large: true),
+          const AdBanner(large: true, safeBottom: false),
           BottomActionBar(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -157,11 +155,11 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
                         onPressed: _busy
                             ? null
                             : () => _export(() async {
-                                await Printing.sharePdf(
-                                  bytes: Uint8List.fromList(await bytes()),
-                                  filename: fileName,
-                                );
-                              }),
+                                  await Printing.sharePdf(
+                                    bytes: Uint8List.fromList(await bytes()),
+                                    filename: fileName,
+                                  );
+                                }),
                         icon: _busy
                             ? const SizedBox(
                                 width: 18,
@@ -178,15 +176,15 @@ class _ResumePreviewPageState extends ConsumerState<ResumePreviewPage> {
                       onPressed: _busy
                           ? null
                           : () => _export(() async {
-                              await Printing.layoutPdf(
-                                name: fileName,
-                                onLayout: (format) => _pdf.generate(
-                                  resume,
-                                  format: format,
-                                  showDraftIndications: draft,
-                                ),
-                              );
-                            }),
+                                await Printing.layoutPdf(
+                                  name: fileName,
+                                  onLayout: (format) => _pdf.generate(
+                                    resume,
+                                    format: format,
+                                    showDraftIndications: draft,
+                                  ),
+                                );
+                              }),
                       icon: const Icon(Icons.print_outlined),
                       style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
                     ),

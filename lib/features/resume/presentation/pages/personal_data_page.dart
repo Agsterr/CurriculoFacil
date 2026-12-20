@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -94,7 +95,8 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
                   labelText: context.tr('Cargo ou área de atuação'),
                   prefixIcon: Icons.work_outline,
                   hintText: context.tr('Ex: Desenvolvedora Mobile'),
-                  helperText: context.tr('Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).'),
+                  helperText:
+                      context.tr('Aparece abaixo do seu nome e ajuda os robôs de seleção (ATS).'),
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (value) => notifier.updatePersonalData(
                     personalData.copyWith(headline: value.trim().isEmpty ? null : value),
@@ -293,24 +295,30 @@ class _PersonalDataPageState extends ConsumerState<PersonalDataPage> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomActionBar(
-        child: FilledButton.icon(
-          onPressed: () {
-            if (_formKey.currentState!.validate()) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(context.tr('Dados salvos com sucesso!'))),
-              );
-              // Navegar para a tela inicial limpando a pilha de navegação
-              context.go('/');
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(context.tr('Revise os campos destacados.'))),
-              );
-            }
-          },
-          icon: const Icon(Icons.check),
-          label: Text(context.tr('Salvar e Concluir')),
-        ),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const AdBanner(safeBottom: false),
+          BottomActionBar(
+            child: FilledButton.icon(
+              onPressed: () {
+                if (_formKey.currentState!.validate()) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.tr('Dados salvos com sucesso!'))),
+                  );
+                  // Navegar para a tela inicial limpando a pilha de navegação
+                  context.go('/');
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.tr('Revise os campos destacados.'))),
+                  );
+                }
+              },
+              icon: const Icon(Icons.check),
+              label: Text(context.tr('Salvar e Concluir')),
+            ),
+          ),
+        ],
       ),
     );
   }

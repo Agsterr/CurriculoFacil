@@ -104,7 +104,7 @@ class HomePage extends ConsumerWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdBanner(large: true),
+          const AdBanner(large: true, safeBottom: false),
           BottomActionBar(
             child: FilledButton.icon(
               onPressed: () => context.push('/preview'),
@@ -119,8 +119,7 @@ class HomePage extends ConsumerWidget {
 
   List<_Section> _buildSections(BuildContext context, Resume resume) {
     final data = resume.personalData;
-    final personalDone =
-        data.fullName.trim().isNotEmpty &&
+    final personalDone = data.fullName.trim().isNotEmpty &&
         data.email.trim().isNotEmpty &&
         data.phone.trim().isNotEmpty;
 

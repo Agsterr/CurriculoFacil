@@ -1,6 +1,7 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -95,9 +96,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
         email: _emailController.text,
         phone: _phoneController.text,
       );
-      ref
-          .read(currentCurriculoServiceProvider.notifier)
-          .updatePersonalData(newPersonalData);
+      ref.read(currentCurriculoServiceProvider.notifier).updatePersonalData(newPersonalData);
 
       // Add Collections (Simple addition for MVP)
       for (final exp in _draft!.experiences) {
@@ -111,9 +110,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
           description: exp.description,
           isConfirmed: exp.isConfirmed,
         );
-        ref
-            .read(currentCurriculoServiceProvider.notifier)
-            .addExperience(modelExp);
+        ref.read(currentCurriculoServiceProvider.notifier).addExperience(modelExp);
       }
 
       for (final edu in _draft!.education) {
@@ -127,15 +124,12 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
           isCurrent: edu.isCurrent,
           isConfirmed: edu.isConfirmed,
         );
-        ref
-            .read(currentCurriculoServiceProvider.notifier)
-            .addEducation(modelEdu);
+        ref.read(currentCurriculoServiceProvider.notifier).addEducation(modelEdu);
       }
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text(context.tr('Dados importados com sucesso! Revise os detalhes.'))),
+      SnackBar(content: Text(context.tr('Dados importados com sucesso! Revise os detalhes.'))),
     );
 
     context.pushReplacement('/personal-data'); // Go to first step to refine
@@ -147,6 +141,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
     final scheme = theme.colorScheme;
 
     return Scaffold(
+      bottomNavigationBar: const AdBanner(),
       appBar: GradientAppBar(title: Text(context.tr('Importar Currículo'))),
       body: _isLoading
           ? Center(
@@ -155,8 +150,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                 children: [
                   const CircularProgressIndicator(),
                   const SizedBox(height: 20),
-                  Text(context.tr('Lendo seu documento...'),
-                      style: theme.textTheme.titleMedium),
+                  Text(context.tr('Lendo seu documento...'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(
                     context.tr('Isso pode levar alguns segundos.'),
@@ -180,8 +174,7 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                         color: scheme.primaryContainer.withValues(alpha: 0.6),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.document_scanner_outlined,
-                          size: 52, color: scheme.primary),
+                      child: Icon(Icons.document_scanner_outlined, size: 52, color: scheme.primary),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -192,7 +185,8 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    context.tr('Tire uma foto ou anexe um PDF e nós preenchemos os campos automaticamente para você revisar.'),
+                    context.tr(
+                        'Tire uma foto ou anexe um PDF e nós preenchemos os campos automaticamente para você revisar.'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
@@ -245,7 +239,9 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                   if (_draft!.experiences.isNotEmpty) ...[
                     _buildInfoCard(
                       context.tr('Experiências detectadas'),
-                      context.tr('{n} item(s) encontrado(s). Será necessário detalhar datas e descrições.', {'n': _draft!.experiences.length}),
+                      context.tr(
+                          '{n} item(s) encontrado(s). Será necessário detalhar datas e descrições.',
+                          {'n': _draft!.experiences.length}),
                       Icons.work_outline,
                     ),
                     const SizedBox(height: 12),
@@ -279,14 +275,12 @@ class _ResumeImportPageState extends ConsumerState<ResumeImportPage> {
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Icon(Icons.error_outline,
-                                color: scheme.onErrorContainer),
+                            Icon(Icons.error_outline, color: scheme.onErrorContainer),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 _errorMessage!,
-                                style:
-                                    TextStyle(color: scheme.onErrorContainer),
+                                style: TextStyle(color: scheme.onErrorContainer),
                               ),
                             ),
                           ],

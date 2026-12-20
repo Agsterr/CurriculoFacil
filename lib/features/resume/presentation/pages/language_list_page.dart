@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -64,6 +65,7 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
     final languages = resume?.languages ?? [];
 
     return Scaffold(
+      bottomNavigationBar: const AdBanner(),
       appBar: GradientAppBar(
         title: Text(context.tr('Idiomas')),
       ),
@@ -97,8 +99,7 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
                     ChoiceChip(
                       label: Text(_proficiencyLabel(context, p)),
                       selected: _selectedProficiency == p,
-                      onSelected: (_) =>
-                          setState(() => _selectedProficiency = p),
+                      onSelected: (_) => setState(() => _selectedProficiency = p),
                     ),
                 ],
               ),
@@ -127,9 +128,8 @@ class _LanguageListPageState extends ConsumerState<LanguageListPage> {
               _LanguageCard(
                 language: language,
                 label: _proficiencyLabel(context, language.proficiency),
-                onDelete: () => ref
-                    .read(currentCurriculoServiceProvider.notifier)
-                    .removeLanguage(language.id),
+                onDelete: () =>
+                    ref.read(currentCurriculoServiceProvider.notifier).removeLanguage(language.id),
               ),
               const SizedBox(height: 10),
             ],
@@ -166,9 +166,7 @@ class _LanguageCard extends StatelessWidget {
             CircleAvatar(
               backgroundColor: scheme.tertiaryContainer,
               child: Text(
-                language.name.isNotEmpty
-                    ? language.name.substring(0, 1).toUpperCase()
-                    : '?',
+                language.name.isNotEmpty ? language.name.substring(0, 1).toUpperCase() : '?',
                 style: TextStyle(
                   color: scheme.onTertiaryContainer,
                   fontWeight: FontWeight.bold,

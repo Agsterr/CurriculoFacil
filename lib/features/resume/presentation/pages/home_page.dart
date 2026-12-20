@@ -9,6 +9,7 @@ import '../../../../services/curriculo_service.dart';
 import '../../../../core/services/premium/premium_service.dart';
 import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/app_ui.dart';
+import '../../../../shared/widgets/speech_text_field.dart';
 import '../../domain/services/ats_analyzer.dart';
 import '../widgets/ats_widgets.dart';
 import '../widgets/remove_ads_sheet.dart';
@@ -103,7 +104,7 @@ class HomePage extends ConsumerWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AdBanner(large: true),
+          const AdBanner(large: true, safeBottom: false),
           BottomActionBar(
             child: FilledButton.icon(
               onPressed: () => context.push('/preview'),
@@ -118,8 +119,7 @@ class HomePage extends ConsumerWidget {
 
   List<_Section> _buildSections(BuildContext context, Resume resume) {
     final data = resume.personalData;
-    final personalDone =
-        data.fullName.trim().isNotEmpty &&
+    final personalDone = data.fullName.trim().isNotEmpty &&
         data.email.trim().isNotEmpty &&
         data.phone.trim().isNotEmpty;
 
@@ -199,13 +199,10 @@ class HomePage extends ConsumerWidget {
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.drive_file_rename_outline),
         title: Text(context.tr('Renomear Currículo')),
-        content: TextField(
+        content: SpeechTextField(
           controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: context.tr('Título'),
-            hintText: context.tr('Ex: Currículo 2025'),
-          ),
+          labelText: context.tr('Título'),
+          hintText: context.tr('Ex: Currículo 2025'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancelar'))),

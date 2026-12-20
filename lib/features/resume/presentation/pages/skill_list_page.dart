@@ -1,5 +1,6 @@
 import 'package:curriculofacil/core/l10n/tr.dart';
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/ad_banner.dart';
 import '../../../../shared/widgets/gradient_app_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -40,8 +41,7 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
     if (text.isEmpty) return;
 
     final skills = ref.read(currentCurriculoServiceProvider)?.skills ?? [];
-    final exists =
-        skills.any((s) => s.name.toLowerCase() == text.toLowerCase());
+    final exists = skills.any((s) => s.name.toLowerCase() == text.toLowerCase());
     if (!exists) {
       ref.read(currentCurriculoServiceProvider.notifier).addSkill(
             Skill(id: const Uuid().v4(), name: text, proficiency: 1.0),
@@ -57,10 +57,13 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
     final resume = ref.watch(currentCurriculoServiceProvider);
     final skills = resume?.skills ?? [];
     final names = skills.map((s) => s.name.toLowerCase()).toSet();
-    final suggestions =
-        _suggestions.where((s) => !names.contains(s.toLowerCase()) && !names.contains(context.tr(s).toLowerCase())).toList();
+    final suggestions = _suggestions
+        .where(
+            (s) => !names.contains(s.toLowerCase()) && !names.contains(context.tr(s).toLowerCase()))
+        .toList();
 
     return Scaffold(
+      bottomNavigationBar: const AdBanner(),
       appBar: GradientAppBar(
         title: Text(context.tr('Habilidades')),
       ),
@@ -128,8 +131,7 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
               child: EmptyState(
                 icon: Icons.auto_awesome_outlined,
                 title: context.tr('Nenhuma habilidade ainda'),
-                message:
-                    context.tr('Digite acima ou toque em uma sugestão para adicionar.'),
+                message: context.tr('Digite acima ou toque em uma sugestão para adicionar.'),
               ),
             )
           else
@@ -144,8 +146,7 @@ class _SkillListPageState extends ConsumerState<SkillListPage> {
                     for (final skill in skills)
                       InputChip(
                         label: Text(skill.name),
-                        backgroundColor:
-                            scheme.primaryContainer.withValues(alpha: 0.5),
+                        backgroundColor: scheme.primaryContainer.withValues(alpha: 0.5),
                         side: BorderSide.none,
                         deleteIcon: const Icon(Icons.close, size: 18),
                         deleteButtonTooltipMessage: 'Remover',

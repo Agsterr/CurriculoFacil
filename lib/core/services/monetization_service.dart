@@ -36,10 +36,14 @@ class AdsService {
 
   /// Chamado uma vez na abertura do app. Nunca lança: anúncio não pode derrubar o app.
   /// Chamadas seguintes devolvem o mesmo Future (dá para esperar o SDK ficar pronto).
-  static Future<void> start() => _starting ??= _start();
+  /// Se não liberou (sem rede, erro do formulário), a próxima chamada tenta de novo.
+  static Future<void> start() => _starting ??= _start().whenComplete(() {
+        if (!_canRequest) _starting = null;
+      });
 
   static Future<void> _start() async {
     if (!AdsConfig.supported) return;
+    var consentFailed = false;
     try {
       final done = Completer<void>();
       ConsentInformation.instance.requestConsentInfoUpdate(
@@ -54,11 +58,21 @@ class AdsService {
         },
         (error) {
           debugPrint('Consentimento: ${error.message}');
+          consentFailed = true;
           if (!done.isCompleted) done.complete();
         },
       );
-      await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
+      await done.future.timeout(const Duration(seconds: 20), onTimeout: () => consentFailed = true);
       _canRequest = await ConsentInformation.instance.canRequestAds();
+      if (!_canRequest && consentFailed) {
+        // A consulta de consentimento falhou (configuração do AdMob, rede): o status fica
+        // "desconhecido" e o SDK diria "não" para sempre, sumindo com todos os anúncios.
+        // Só barra quando a pessoa precisa responder ao formulário (EEE/Reino Unido) e
+        // não respondeu; nos demais casos o próprio Google aplica as regras de cada região.
+        final status = await ConsentInformation.instance.getConsentStatus();
+        _canRequest = status != ConsentStatus.required;
+        debugPrint('Consentimento falhou; status=$status, pedir anúncios=$_canRequest');
+      }
       if (_canRequest) {
         await MobileAds.instance.initialize();
         unawaited(loadInterstitial());

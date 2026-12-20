@@ -481,4 +481,8 @@ const Map<String, String> translationsEn = {
   'Portfólio': 'Portfolio',
   'em': 'in',
   'Em andamento': 'In progress',
+  'Segure o microfone e fale. Solte para parar.': 'Hold the microphone and speak. Release to stop.',
+  'Segure e fale. Solte para parar.': 'Hold and speak. Release to stop.',
+  'Segure e fale': 'Hold and speak',
+  'Ouvindo… solte o microfone para parar': 'Listening… release the microphone to stop',
 };
